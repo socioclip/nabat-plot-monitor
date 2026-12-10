@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Devin Pilot Planner · Syed Sarfaraz Ahmed</title>
+<meta name="description" content="Devin Pilot Planner: a one-page tool for a first customer meeting. Ranked first use cases, a 2-week pilot plan, an illustrative estimate of engineer-hours freed and the success metrics to track. English and Arabic.">
+<meta property="og:title" content="Devin Pilot Planner · Syed Sarfaraz Ahmed">
+<meta property="og:description" content="Plan a first Devin pilot in one customer meeting. English and Arabic.">
+<meta property="og:url" content="https://sarfaraz27.vercel.app/devin-pilot">
+<link rel="canonical" href="https://sarfaraz27.vercel.app/devin-pilot">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E3B4A'/%3E%3Cpath d='M9 22l7-13 7 13-7-3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F4F6F8;--surface:#FFFFFF;--surface-2:#F0F3F6;--ink:#0F1C24;--ink-2:#47555F;--ink-3:#7A8791;
+  --line:#DFE5EA;--line-2:#CCD5DC;
+  --accent:#0E5A6E;--accent-2:#127A93;--accent-soft:#E2F0F3;--accent-ink:#FFFFFF;
+  --good:#1D7F4E;--good-soft:#E3F3EA;--warm:#A85A12;--warm-soft:#FAEDDD;--muted-soft:#EEF1F4;
+  --shadow:0 1px 0 rgba(15,28,36,.04),0 12px 32px -16px rgba(15,28,36,.18);
+  --radius:16px;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --arabic:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0D1418;--surface:#151F25;--surface-2:#1B272E;--ink:#E7EEF1;--ink-2:#A9B6BD;--ink-3:#7F8C93;
+  --line:#26333B;--line-2:#33424B;
+  --accent:#5BC0D6;--accent-2:#82D3E4;--accent-soft:#163039;--accent-ink:#06222A;
+  --good:#4CC788;--good-soft:#14301F;--warm:#E7A55E;--warm-soft:#33261A;--muted-soft:#1E2A31;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+[dir="rtl"] body{font-family:var(--arabic);font-size:15.5px}
+[dir="rtl"] *{letter-spacing:0!important;text-transform:none!important}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+@media (max-width:640px){.wrap{padding:0 14px}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;min-width:0}
+.mark{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+.mark svg{width:16px;height:16px}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:8px;margin-inline-start:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn.lang{font-family:var(--arabic)}
+[dir="rtl"] .btn.lang{font-family:var(--sans)}
+@media (max-width:640px){.btn.hide-sm{display:none}.btn{padding:8px 12px}}
+
+/* hero */
+.hero{padding:36px 0 22px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+[dir="rtl"] .eyebrow{font:600 13px/1 var(--arabic)}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:12px 0 10px;font-weight:700}
+.lede{color:var(--ink-2);max-width:68ch;margin:0;font-size:16px}
+
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;align-items:start;padding-bottom:40px}
+@media (max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+@media (max-width:640px){.card{padding:18px 16px}}
+aside.card{position:sticky;top:76px}
+@media (max-width:960px){aside.card{position:static}}
+.card h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.card h2 .n{flex:none;width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font:600 13px/26px var(--mono);text-align:center}
+.sub{color:var(--ink-3);font-size:13.5px;margin:0 0 16px}
+.results{display:grid;gap:20px;min-width:0}
+
+/* form */
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label,.lbl{font-size:13px;font-weight:600;color:var(--ink-2)}
+.in{width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:15px;transition:border-color .15s,box-shadow .15s}
+.in:focus{outline:none;border-color:var(--accent-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-2) 22%,transparent)}
+input[type=number]{font-variant-numeric:tabular-nums}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.divider{height:1px;background:var(--line);margin:8px 0 16px}
+.tickets{display:grid;gap:8px}
+.ticket{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:10px}
+.ticket span{font-size:14px;display:flex;align-items:center;gap:8px}
+.ticket .in{padding:8px 10px;text-align:center}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.hint{font-size:12.5px;color:var(--ink-3);margin:12px 0 0}
+.formbtns{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+
+/* summary */
+.summary{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:0;padding:0;overflow:hidden}
+.summary .head{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 22px;border-bottom:1px solid var(--line)}
+.summary .head h2{margin:0}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--warm-soft);color:var(--warm)}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.stat{padding:18px 22px;border-inline-end:1px solid var(--line)}
+.stat:last-child{border-inline-end:0}
+.stat .v{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat:first-of-type .v{color:var(--accent)}
+.stat .k{font-size:13px;color:var(--ink-3);margin-top:4px}
+@media (max-width:640px){.summary{grid-template-columns:1fr 1fr}.stat:first-of-type{grid-column:1/-1;border-inline-end:0;border-bottom:1px solid var(--line)}.stat .v{font-size:28px}.summary .head{padding:16px}.stat{padding:14px 16px}}
+
+/* use cases */
+.uc{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.uc li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.uc li.zero{opacity:.55}
+.uc .rk{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:600 14px/1 var(--mono);color:#fff}
+.uc .t{font-weight:600}
+.uc .r{color:var(--ink-2);font-size:14px;margin-top:2px}
+.uc .m{color:var(--ink-3);font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.tag.w1{background:var(--good-soft);color:var(--good)}
+.tag.w2{background:var(--accent-soft);color:var(--accent)}
+.tag.later{background:var(--muted-soft);color:var(--ink-3)}
+@media (max-width:520px){.uc li{grid-template-columns:34px 1fr}.uc .tag{grid-column:2;justify-self:start}}
+
+/* plan */
+.weeks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.weeks{grid-template-columns:1fr}}
+.week{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface-2)}
+.week h3{margin:0 0 12px;font-size:15px}
+.week h3 small{display:block;color:var(--ink-3);font-weight:500;font-size:12.5px;margin-top:2px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:74px 1fr;gap:10px;font-size:14px}
+.steps .d{font:500 12px/1.6 var(--mono);color:var(--accent);padding-top:1px}
+[dir="rtl"] .steps .d{font:600 12.5px/1.7 var(--arabic)}
+.steps b{font-weight:600}
+
+/* assumptions table */
+.tablewrap{overflow-x:auto;margin:0 -2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;font-weight:600;color:var(--ink-3);text-align:start;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+td .in{padding:7px 8px;text-align:center;max-width:96px;font-size:14px}
+tfoot td{font-weight:700;border-bottom:0;padding-top:12px}
+.freed{font-weight:600}
+.global{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;background:var(--surface-2);border-radius:12px;font-size:14px}
+.global .in{width:96px;text-align:center;padding:7px 8px}
+.formula{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border-radius:8px;padding:2px 6px;color:var(--ink-2)}
+[dir="rtl"] .formula{font-family:var(--arabic)}
+.note{margin:14px 0 0;padding:12px 14px;border-inline-start:3px solid var(--warm);background:var(--warm-soft);border-radius:8px;font-size:13.5px;color:var(--ink-2)}
+.note b{color:var(--warm)}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){
+  table.stack thead{display:none}
+  table.stack,table.stack tbody,table.stack tfoot{display:block;width:100%}
+  table.stack tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  table.stack td{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;padding:0;text-align:start;min-width:0}
+  table.stack td::before{content:attr(data-label);font-size:11.5px;line-height:1.3;color:var(--ink-3);font-weight:500}
+  table.stack td.type{grid-column:1/-1;flex-direction:row;font-weight:700;font-size:15px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  table.stack td.type::before{content:none}
+  table.stack td .in{max-width:none;width:100%}
+  #estTable tbody td[data-l=cTickets]{order:1}#estTable tbody td.freed{order:1}#estTable tbody td.type{order:0}#estTable tbody td[data-l=cHours],#estTable tbody td[data-l=cSuit],#estTable tbody td[data-l=cReview]{order:2}
+  #estTable tbody td.freed{font-size:15px;grid-column:span 2}
+  .sub .formula{display:block;width:fit-content;max-width:100%;margin-top:6px}
+  table.stack tfoot tr{display:flex;justify-content:space-between;padding:4px 12px}
+  table.stack tfoot td{display:inline;border:0;padding:0}
+  table.stack tfoot td.blank{display:none}
+  table.stack tfoot td::before{content:none}
+  table.metrics tbody tr{grid-template-columns:1fr;gap:6px}
+  table.metrics td:first-child{font-size:15px}
+  table.metrics td:first-child::before{content:none}
+}
+
+/* metrics */
+.metrics td:first-child{font-weight:600}
+.metrics td.tg{color:var(--good);font-weight:600;white-space:nowrap}
+
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--ink-3);font-size:13px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.back::before{content:"← "}
+[dir="rtl"] .back::before{content:"→ "}
+
+@media print{
+  .top,.formbtns,footer,.linkbtn{display:none!important}
+  body{background:#fff}
+  .grid{grid-template-columns:1fr}
+  aside.card{position:static}
+  .card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/devin-pilot">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 14L8 2l6 12-6-3z" fill="#fff"/></svg></span>
+      <span data-i18n="brand">Devin Pilot Planner</span>
+    </a>
+    <div class="actions">
+      <button class="btn hide-sm" type="button" id="printBtn" data-i18n="print">Print / PDF</button>
+      <button class="btn lang" type="button" id="langBtn" lang="ar" aria-label="Switch language">العربية</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow" data-i18n="eyebrow">For AI deployment engineers · first customer meeting</div>
+    <h1 data-i18n="h1">Plan a first Devin pilot, live in the meeting</h1>
+    <p class="lede" data-i18n="lede">Enter what the customer tells you. Get the use cases to start with, a 2-week pilot plan, an illustrative estimate of engineer-hours freed and the metrics to track.</p>
+  </section>
+
+  <div class="grid">
+    <aside class="card" aria-labelledby="inTitle">
+      <h2 id="inTitle"><span class="n">0</span><span data-i18n="inputs">Customer inputs</span></h2>
+      <p class="sub" data-i18n="inputsSub">Rough numbers are fine. Everything updates as you type.</p>
+      <div class="field">
+        <label for="company" data-i18n="company">Company name</label>
+        <input class="in" id="company" type="text" autocomplete="off" maxlength="60" dir="auto" data-i18n-ph="companyPh" placeholder="e.g. Oasis Pay">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="team" data-i18n="team">Engineering team size</label>
+          <input class="in" id="team" type="number" min="1" max="100000" inputmode="numeric" value="">
+        </div>
+        <div class="field">
+          <label for="repos" data-i18n="repos">Number of repos</label>
+          <input class="in" id="repos" type="number" min="1" max="100000" inputmode="numeric" value="">
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="lbl" style="margin-bottom:10px" data-i18n="ticketsTitle">Monthly tickets by type</div>
+      <div class="tickets" id="tickets"></div>
+      <p class="hint" data-i18n="ticketsHint">Ask: roughly how many of each land in the backlog every month?</p>
+      <div class="formbtns">
+        <button class="btn primary" type="button" id="sampleBtn" data-i18n="sample">Fill sample company</button>
+        <button class="btn" type="button" id="clearBtn" data-i18n="clear">Clear</button>
+      </div>
+    </aside>
+
+    <div class="results">
+      <section class="card summary" aria-live="polite">
+        <div class="head"><h2 id="planTitle">Plan</h2><span class="badge" data-i18n="illustrative">Illustrative estimate</span></div>
+        <div class="stat"><div class="v" id="sHours">0</div><div class="k" data-i18n="sHours">Engineer-hours freed per month</div></div>
+        <div class="stat"><div class="v" id="sFte">0</div><div class="k" data-i18n="sFte">Full-time engineers' worth</div></div>
+        <div class="stat"><div class="v" id="sTickets">0</div><div class="k" data-i18n="sTickets">Agent-suitable tickets per month</div></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">1</span><span data-i18n="ucTitle">Recommended first use cases</span></h2>
+        <p class="sub" data-i18n="ucSub">Ranked: well-scoped, repetitive work first; new features last.</p>
+        <ol class="uc" id="uc"></ol>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">2</span><span data-i18n="planH">2-week pilot plan</span></h2>
+        <p class="sub" data-i18n="planSub">Week 1 sets up and proves two use cases. Week 2 expands and measures.</p>
+        <div class="weeks" id="weeks"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">3</span><span data-i18n="estH">Engineer-hours freed per month</span> <span class="badge" data-i18n="illustrative">Illustrative estimate</span></h2>
+        <p class="sub"><span data-i18n="estSub">Every assumption below is editable. Hours freed =</span> <span class="formula" data-i18n="formula">tickets × % suitable × (hours per ticket − review hours)</span></p>
+        <div class="tablewrap">
+          <table class="stack" id="estTable">
+            <thead><tr>
+              <th data-i18n="cType">Ticket type</th>
+              <th class="num" data-i18n="cTickets">Tickets / month</th>
+              <th class="num" data-i18n="cHours">Hours per ticket (manual)</th>
+              <th class="num" data-i18n="cSuit">% suitable for an agent</th>
+              <th class="num" data-i18n="cReview">Review hours per agent PR</th>
+              <th class="num" data-i18n="cFreed">Hours freed</th>
+            </tr></thead>
+            <tbody id="estBody"></tbody>
+            <tfoot><tr><td data-i18n="total">Total</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="num" id="estTotal">0</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="global">
+          <label for="fteHours" data-i18n="fteHours">Productive hours per engineer per month</label>
+          <input class="in" id="fteHours" type="number" min="1" max="744" inputmode="numeric" value="140">
+          <button class="linkbtn" type="button" id="resetAssump" data-i18n="resetAssump">Reset assumptions</button>
+        </div>
+        <p class="note"><b data-i18n="illustrative">Illustrative estimate</b> · <span data-i18n="estNote">Based only on the assumptions above. It is not a quote or a guarantee. Replace the defaults with the customer's own numbers when you have them, and check against what the pilot measures.</span></p>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">4</span><span data-i18n="mH">Success metrics to track</span></h2>
+        <p class="sub" data-i18n="mSub">Agree on these on day 1 and record a baseline before the first agent PR. Targets are illustrative.</p>
+        <div class="tablewrap">
+          <table class="stack metrics">
+            <thead><tr><th data-i18n="mMetric">Metric</th><th data-i18n="mHow">How to measure</th><th data-i18n="mTarget">Pilot target</th></tr></thead>
+            <tbody id="mBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="foot">Concept prototype by Syed Sarfaraz Ahmed. Runs entirely in your browser: nothing you type leaves this page.</span>
+    <a class="back" href="/" data-i18n="back">Portfolio</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // Ticket types in input order. scope: how well-scoped and repetitive the work usually is (5 = best first use case).
+  var TYPES = [
+    { id: "tests",      color: "#1D7F4E", scope: 5, hours: 3,  suit: 70, review: 0.5 },
+    { id: "bugs",       color: "#B5702A", scope: 4, hours: 5,  suit: 40, review: 1   },
+    { id: "deps",       color: "#127A93", scope: 5, hours: 2.5,suit: 75, review: 0.5 },
+    { id: "migrations", color: "#6B4FA8", scope: 3, hours: 8,  suit: 50, review: 1.5 },
+    { id: "features",   color: "#7A8791", scope: 1, hours: 16, suit: 15, review: 3   }
+  ];
+  var SAMPLE = { company: { en: "Oasis Pay", ar: "واحة للمدفوعات" }, team: 60, repos: 45,
+    tickets: { tests: 40, bugs: 80, deps: 30, migrations: 10, features: 50 } };
+  var MERGE_RATE = 0.7;     // assumed share of agent PRs merged during the pilot
+  var WORKDAYS = 20;        // working days per month
+
+  var I18N = {
+    en: {
+      brand: "Devin Pilot Planner", print: "Print / PDF",
+      eyebrow: "For AI deployment engineers · first customer meeting",
+      h1: "Plan a first Devin pilot, live in the meeting",
+      lede: "Enter what the customer tells you. Get the use cases to start with, a 2-week pilot plan, an illustrative estimate of engineer-hours freed and the metrics to track.",
+      inputs: "Customer inputs", inputsSub: "Rough numbers are fine. Everything updates as you type.",
+      company: "Company name", companyPh: "e.g. Oasis Pay", team: "Engineering team size", repos: "Number of repos",
+      ticketsTitle: "Monthly tickets by type", ticketsHint: "Ask: roughly how many of each land in the backlog every month?",
+      sample: "Fill sample company", clear: "Clear",
+      t_tests: "Test coverage", t_bugs: "Bug fixes", t_deps: "Dependency upgrades", t_migrations: "Migrations", t_features: "New features",
+      planFor: "Pilot plan for {c}", yourCustomer: "your customer",
+      illustrative: "Illustrative estimate",
+      sHours: "Engineer-hours freed per month", sFte: "Full-time engineers' worth", sTickets: "Agent-suitable tickets per month",
+      ucTitle: "Recommended first use cases", ucSub: "Ranked: well-scoped, repetitive work first; new features last.",
+      r_tests: "Clear pass/fail signal and low risk: the agent writes the tests and CI proves them.",
+      r_deps: "Repetitive and well defined: bump the version, fix breaking changes, let CI confirm.",
+      r_bugs: "Strong fit when a ticket has a repro or a failing test; start with small, well-described bugs.",
+      r_migrations: "High value but a wider blast radius; run one module at a time once the team trusts the review loop.",
+      r_features: "The least scoped work; keep it for later, once specs and review habits are in place.",
+      ucMeta: "{n} tickets/month · ~{h} h freed", ucZero: "No tickets reported yet",
+      w1: "Week 1", w2: "Week 2", later: "Later",
+      planH: "2-week pilot plan", planSub: "Week 1 sets up and proves two use cases. Week 2 expands and measures.",
+      wk1: "Week 1 · Set up + 2 use cases", wk1s: "Prove value on the safest work", wk2: "Week 2 · Expand + measure", wk2s: "Widen scope and compare with the baseline",
+      d1: "Day 1", d12: "Days 1–2", d2: "Day 2", d35: "Days 3–5", d67: "Days 6–7", d89: "Days 8–9", d10: "Day 10",
+      s1: "Kickoff with {c}: name {sq} pilot engineers and one owner; agree on the success metrics.",
+      s2: "Connect source control and pick {pr} pilot repos with reliable CI. Set up the environment so Devin can install, build and run tests.",
+      s3: "Record the baseline: last month's cycle time and review time on those repos.",
+      s4: "Run <b>{u1}</b> and <b>{u2}</b> on real backlog tickets (about {t1} and {t2} tickets). An engineer reviews every PR.",
+      s4n: "Run <b>{u1}</b> and <b>{u2}</b> on real backlog tickets. An engineer reviews every PR.",
+      s5: "Expand to <b>{u3}</b> and to {er} repos. Turn instructions you repeat into reusable playbooks.",
+      s5b: "Expand <b>{u1}</b> and <b>{u2}</b> to {er} repos. Turn instructions you repeat into reusable playbooks.",
+      s6: "Measure PRs merged, merge rate, cycle time and review time against the baseline.",
+      s7: "Readout with {c}: measured hours freed against this estimate, and a go/no-go for a wider rollout.",
+      estH: "Engineer-hours freed per month", estSub: "Every assumption below is editable. Hours freed =",
+      formula: "tickets × % suitable × (hours per ticket − review hours)",
+      cType: "Ticket type", cTickets: "Tickets / month", cHours: "Hours per ticket (manual)", cSuit: "% suitable for an agent", cReview: "Review hours per agent PR", cFreed: "Hours freed",
+      total: "Total", fteHours: "Productive hours per engineer per month", resetAssump: "Reset assumptions",
+      estNote: "Based only on the assumptions above. It is not a quote or a guarantee. Replace the defaults with the customer's own numbers when you have them, and check against what the pilot measures.",
+      mH: "Success metrics to track", mSub: "Agree on these on day 1 and record a baseline before the first agent PR. Targets are illustrative.",
+      mMetric: "Metric", mHow: "How to measure", mTarget: "Pilot target",
+      m1: "PRs merged", m1h: "Agent-authored PRs merged during the 2 weeks", m1t: "At least {n}",
+      m2: "Merge rate", m2h: "Merged ÷ opened agent PRs", m2t: "At least {n}%",
+      m3: "Cycle time", m3h: "Ticket picked up → PR merged, median", m3t: "Below week-1 baseline",
+      m4: "Review time", m4h: "Reviewer time per agent PR, median", m4t: "At most {n} h per PR",
+      m5: "Engineer-hours freed", m5h: "Manual hours for each merged ticket − review time", m5t: "≈ {n} h in 2 weeks",
+      foot: "Concept prototype by Syed Sarfaraz Ahmed. Runs entirely in your browser: nothing you type leaves this page.",
+      back: "Portfolio", langBtn: "العربية", langAria: "التبديل إلى العربية"
+    },
+    ar: {
+      brand: "مخطط تجربة Devin", print: "طباعة / PDF",
+      eyebrow: "لمهندسي نشر الذكاء الاصطناعي · أول اجتماع مع العميل",
+      h1: "خطّط لأول تجربة Devin مباشرةً خلال الاجتماع",
+      lede: "أدخل ما يخبرك به العميل، واحصل على حالات الاستخدام التي تبدأ بها، وخطة تجربة لمدة أسبوعين، وتقدير توضيحي للساعات الهندسية الموفّرة، والمقاييس التي يجب متابعتها.",
+      inputs: "مدخلات العميل", inputsSub: "الأرقام التقريبية تكفي. كل شيء يتحدّث أثناء الكتابة.",
+      company: "اسم الشركة", companyPh: "مثلًا: واحة للمدفوعات", team: "حجم فريق الهندسة", repos: "عدد المستودعات",
+      ticketsTitle: "التذاكر الشهرية حسب النوع", ticketsHint: "اسأل: كم تذكرة تقريبًا من كل نوع تصل إلى قائمة العمل شهريًا؟",
+      sample: "تعبئة شركة نموذجية", clear: "مسح",
+      t_tests: "تغطية الاختبارات", t_bugs: "إصلاح الأخطاء", t_deps: "ترقية الاعتماديات", t_migrations: "عمليات الترحيل", t_features: "ميزات جديدة",
+      planFor: "خطة التجربة: {c}", yourCustomer: "العميل",
+      illustrative: "تقدير توضيحي",
+      sHours: "ساعات هندسية موفّرة شهريًا", sFte: "ما يعادل مهندسين بدوام كامل", sTickets: "تذاكر مناسبة للوكيل شهريًا",
+      ucTitle: "حالات الاستخدام الأولى المقترحة", ucSub: "مرتّبة: العمل المحدد والمتكرر أولًا، والميزات الجديدة في الأخير.",
+      r_tests: "نتيجة نجاح أو فشل واضحة ومخاطرة منخفضة: الوكيل يكتب الاختبارات وخط CI يثبت صحتها.",
+      r_deps: "عمل متكرر ومحدد: رفع الإصدار وإصلاح التغييرات الكاسرة، ثم يؤكد CI النتيجة.",
+      r_bugs: "مناسب جدًا عندما تتضمن التذكرة خطوات إعادة إنتاج أو اختبارًا فاشلًا؛ ابدأ بالأخطاء الصغيرة الموصوفة جيدًا.",
+      r_migrations: "قيمة عالية لكن نطاق التأثير أوسع؛ نفّذها وحدةً تلو الأخرى بعد أن يثق الفريق بدورة المراجعة.",
+      r_features: "أقل الأعمال تحديدًا؛ أجّلها حتى تنضج المواصفات وعادات المراجعة.",
+      ucMeta: "{n} تذكرة شهريًا · نحو {h} ساعة موفّرة", ucZero: "لم تُسجَّل تذاكر بعد",
+      w1: "الأسبوع 1", w2: "الأسبوع 2", later: "لاحقًا",
+      planH: "خطة تجربة لمدة أسبوعين", planSub: "الأسبوع الأول للإعداد وإثبات حالتي استخدام، والأسبوع الثاني للتوسّع والقياس.",
+      wk1: "الأسبوع 1 · الإعداد + حالتا استخدام", wk1s: "إثبات القيمة في أكثر الأعمال أمانًا", wk2: "الأسبوع 2 · التوسّع + القياس", wk2s: "توسيع النطاق والمقارنة بخط الأساس",
+      d1: "اليوم 1", d12: "اليومان 1–2", d2: "اليوم 2", d35: "الأيام 3–5", d67: "اليومان 6–7", d89: "اليومان 8–9", d10: "اليوم 10",
+      s1: "اجتماع انطلاق مع {c}: تحديد {sq} مهندسين للتجربة ومسؤول واحد عنها، والاتفاق على مقاييس النجاح.",
+      s2: "ربط نظام إدارة الشيفرة واختيار {pr} مستودعات للتجربة لديها CI موثوق. تجهيز البيئة ليتمكن Devin من التثبيت والبناء وتشغيل الاختبارات.",
+      s3: "تسجيل خط الأساس: زمن الدورة وزمن المراجعة في الشهر الماضي لهذه المستودعات.",
+      s4: "تشغيل <b>{u1}</b> و<b>{u2}</b> على تذاكر حقيقية من قائمة العمل (نحو {t1} و{t2} تذاكر). يراجع مهندسٌ كل طلب دمج.",
+      s4n: "تشغيل <b>{u1}</b> و<b>{u2}</b> على تذاكر حقيقية من قائمة العمل. يراجع مهندسٌ كل طلب دمج.",
+      s5: "التوسّع إلى <b>{u3}</b> وإلى {er} مستودعات. تحويل التعليمات المتكررة إلى أدلة تشغيل قابلة لإعادة الاستخدام.",
+      s5b: "توسيع <b>{u1}</b> و<b>{u2}</b> إلى {er} مستودعات. تحويل التعليمات المتكررة إلى أدلة تشغيل قابلة لإعادة الاستخدام.",
+      s6: "قياس طلبات الدمج المدموجة ونسبة الدمج وزمن الدورة وزمن المراجعة مقارنةً بخط الأساس.",
+      s7: "عرض النتائج على {c}: الساعات الموفّرة فعليًا مقابل هذا التقدير، وقرار التوسّع من عدمه.",
+      estH: "الساعات الهندسية الموفّرة شهريًا", estSub: "كل الافتراضات أدناه قابلة للتعديل. الساعات الموفّرة =",
+      formula: "التذاكر × نسبة الملاءمة × (ساعات التذكرة − ساعات المراجعة)",
+      cType: "نوع التذكرة", cTickets: "تذاكر شهريًا", cHours: "ساعات التذكرة (يدويًا)", cSuit: "نسبة الملاءمة للوكيل (٪)", cReview: "ساعات مراجعة طلب دمج الوكيل", cFreed: "الساعات الموفّرة",
+      total: "المجموع", fteHours: "ساعات العمل الفعلية للمهندس شهريًا", resetAssump: "استعادة الافتراضات",
+      estNote: "مبني فقط على الافتراضات أعلاه، وليس عرض سعر ولا ضمانًا. استبدل القيم الافتراضية بأرقام العميل عند توفرها، وقارنها بما تقيسه التجربة.",
+      mH: "مقاييس النجاح للمتابعة", mSub: "اتفقوا عليها في اليوم الأول وسجّلوا خط الأساس قبل أول طلب دمج من الوكيل. الأهداف توضيحية.",
+      mMetric: "المقياس", mHow: "طريقة القياس", mTarget: "هدف التجربة",
+      m1: "طلبات الدمج المدموجة", m1h: "طلبات الدمج التي أنشأها الوكيل ودُمجت خلال الأسبوعين", m1t: "{n} على الأقل",
+      m2: "نسبة الدمج", m2h: "المدموجة ÷ المفتوحة من طلبات الوكيل", m2t: "{n}٪ على الأقل",
+      m3: "زمن الدورة", m3h: "من بدء العمل على التذكرة حتى دمج الطلب (الوسيط)", m3t: "أقل من خط الأساس في الأسبوع 1",
+      m4: "زمن المراجعة", m4h: "وقت المراجع لكل طلب دمج من الوكيل (الوسيط)", m4t: "{n} ساعة كحد أقصى لكل طلب",
+      m5: "الساعات الهندسية الموفّرة", m5h: "الساعات اليدوية لكل تذكرة مدموجة − زمن المراجعة", m5t: "نحو {n} ساعة خلال أسبوعين",
+      foot: "نموذج أولي من إعداد سيد سرفراز أحمد. يعمل بالكامل في متصفحك: لا يغادر أي شيء تكتبه هذه الصفحة.",
+      back: "المحفظة", langBtn: "English", langAria: "Switch to English"
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = "en";
+  var params = new URLSearchParams(location.search);
+  try { lang = params.get("lang") || localStorage.getItem("dpp-lang") || "en"; } catch (e) {}
+  if (!I18N[lang]) lang = "en";
+
+  function t(key, vars) {
+    var s = (I18N[lang][key] != null ? I18N[lang][key] : I18N.en[key]) || key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ""; });
+    return s;
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(n, d) {
+    return new Intl.NumberFormat(lang === "ar" ? "ar-AE-u-nu-latn" : "en-US", { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }).format(n);
+  }
+  function num(el, min, max) {
+    var v = parseFloat(el.value);
+    if (!isFinite(v)) return 0;
+    return Math.min(max == null ? Infinity : max, Math.max(min || 0, v));
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // ---------- build static inputs ----------
+  var ticketsEl = $("tickets"), estBody = $("estBody");
+  TYPES.forEach(function (ty) {
+    var row = document.createElement("label");
+    row.className = "ticket";
+    row.innerHTML = '<span><i class="sw" style="background:' + ty.color + '"></i><span data-i18n="t_' + ty.id + '"></span></span>' +
+      '<input class="in" type="number" min="0" max="100000" inputmode="numeric" id="tk-' + ty.id + '" value="">';
+    ticketsEl.appendChild(row);
+
+    var tr = document.createElement("tr");
+    tr.setAttribute("data-ty", ty.id);
+    tr.innerHTML =
+      '<td class="type"><span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:' + ty.color + '"></i><span data-i18n="t_' + ty.id + '"></span></span></td>' +
+      '<td class="num" data-l="cTickets" id="mx-' + ty.id + '">0</td>' +
+      '<td class="num" data-l="cHours"><input class="in" type="number" min="0" max="1000" step="0.5" id="h-' + ty.id + '"></td>' +
+      '<td class="num" data-l="cSuit"><input class="in" type="number" min="0" max="100" step="5" id="s-' + ty.id + '"></td>' +
+      '<td class="num" data-l="cReview"><input class="in" type="number" min="0" max="1000" step="0.5" id="r-' + ty.id + '"></td>' +
+      '<td class="num freed" data-l="cFreed" id="f-' + ty.id + '">0</td>';
+    estBody.appendChild(tr);
+  });
+
+  function resetAssumptions() {
+    TYPES.forEach(function (ty) { $("h-" + ty.id).value = ty.hours; $("s-" + ty.id).value = ty.suit; $("r-" + ty.id).value = ty.review; });
+    $("fteHours").value = 140;
+  }
+  resetAssumptions();
+
+  // ---------- language ----------
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+    document.querySelectorAll("[data-l]").forEach(function (el) {
+      el.setAttribute("data-label", t(el.getAttribute("data-l")));
+      var input = el.querySelector("input");
+      if (input) input.setAttribute("aria-label", t("t_" + el.parentNode.getAttribute("data-ty")) + " · " + t(el.getAttribute("data-l")));
+    });
+    var lb = $("langBtn");
+    lb.textContent = t("langBtn"); lb.lang = lang === "ar" ? "en" : "ar"; lb.setAttribute("aria-label", t("langAria"));
+    document.title = t("brand") + " · " + (lang === "ar" ? "سيد سرفراز أحمد" : "Syed Sarfaraz Ahmed");
+    render();
+  }
+
+  // ---------- model ----------
+  function compute() {
+    var rows = TYPES.map(function (ty, i) {
+      var n = num($("tk-" + ty.id), 0, 100000);
+      var h = num($("h-" + ty.id), 0, 1000);
+      var s = num($("s-" + ty.id), 0, 100) / 100;
+      var r = num($("r-" + ty.id), 0, 1000);
+      var suitable = n * s;
+      var net = Math.max(0, h - r);
+      return { ty: ty, idx: i, n: n, h: h, s: s, r: r, suitable: suitable, net: net, freed: suitable * net };
+    });
+    var ranked = rows.slice().sort(function (a, b) {
+      var az = a.suitable > 0 ? 1 : 0, bz = b.suitable > 0 ? 1 : 0;
+      if (az !== bz) return bz - az;                       // types with agent-suitable tickets first
+      if (a.ty.scope !== b.ty.scope) return b.ty.scope - a.ty.scope;   // well-scoped work first
+      if (a.freed !== b.freed) return b.freed - a.freed;   // then by hours freed
+      return a.idx - b.idx;
+    });
+    var total = rows.reduce(function (s, r) { return s + r.freed; }, 0);
+    var suitable = rows.reduce(function (s, r) { return s + r.suitable; }, 0);
+    return { rows: rows, ranked: ranked, total: total, suitable: suitable };
+  }
+
+  // tickets to run for one use case over a number of pilot days
+  function planned(row, days) { return row.suitable > 0 ? clamp(Math.round(row.suitable * days / WORKDAYS), 1, 20) : 0; }
+
+  function render() {
+    var m = compute();
+    var company = $("company").value.trim();
+    var c = company ? esc(company) : t("yourCustomer");
+    var team = num($("team"), 0, 100000), repos = num($("repos"), 0, 100000);
+    var fteH = num($("fteHours"), 1, 744) || 140;
+
+    $("planTitle").innerHTML = t("planFor", { c: c });
+    $("sHours").textContent = fmt(m.total);
+    $("sFte").textContent = fmt(m.total / fteH, 1);
+    $("sTickets").textContent = fmt(m.suitable);
+
+    // table
+    m.rows.forEach(function (r) { $("mx-" + r.ty.id).textContent = fmt(r.n); $("f-" + r.ty.id).textContent = fmt(r.freed, r.freed % 1 ? 1 : 0); });
+    $("estTotal").textContent = fmt(m.total, m.total % 1 ? 1 : 0);
+
+    // use cases
+    var withTickets = m.ranked.filter(function (r) { return r.suitable > 0; }).length;
+    $("uc").innerHTML = m.ranked.map(function (r, i) {
+      var stage = r.suitable === 0 || r.ty.id === "features" || i > 2 ? "later" : i < 2 ? "w1" : "w2";
+      var meta = r.n > 0 ? t("ucMeta", { n: fmt(r.n), h: fmt(r.freed) }) : t("ucZero");
+      return '<li class="' + (r.suitable === 0 && withTickets ? "zero" : "") + '">' +
+        '<span class="rk" style="background:' + r.ty.color + '">' + (i + 1) + '</span>' +
+        '<div><div class="t">' + t("t_" + r.ty.id) + '</div><div class="r">' + t("r_" + r.ty.id) + '</div><div class="m">' + meta + '</div></div>' +
+        '<span class="tag ' + stage + '">' + t(stage) + '</span></li>';
+    }).join("");
+
+    // plan
+    var pool = m.ranked.filter(function (r) { return r.suitable > 0 && r.ty.id !== "features"; });
+    if (pool.length < 2) pool = pool.concat(m.ranked.filter(function (r) { return r.ty.id !== "features" && pool.indexOf(r) < 0; }));
+    var u1 = pool[0], u2 = pool[1], u3 = pool[2] && pool[2].suitable > 0 ? pool[2] : null;
+    var squad = team ? clamp(Math.round(team / 15), Math.max(1, Math.min(2, Math.floor(team))), 6) : 2;
+    var pilotRepos = repos ? clamp(Math.min(3, repos), 1, 3) : 3;
+    var expRepos = repos ? Math.max(pilotRepos, Math.min(repos, pilotRepos * 2)) : pilotRepos * 2;
+    var t1 = planned(u1, 3), t2 = planned(u2, 3);
+    var w2 = [u1, u2].concat(u3 ? [u3] : []).map(function (r) { return { r: r, k: planned(r, 5) }; });
+    var step = function (d, s) { return '<li><span class="d">' + t(d) + '</span><span>' + s + '</span></li>'; };
+    $("weeks").innerHTML =
+      '<div class="week"><h3>' + t("wk1") + '<small>' + t("wk1s") + '</small></h3><ol class="steps">' +
+        step("d1", t("s1", { c: c, sq: fmt(squad) })) +
+        step("d12", t("s2", { pr: fmt(pilotRepos) })) +
+        step("d2", t("s3")) +
+        step("d35", t(t1 && t2 ? "s4" : "s4n", { u1: t("t_" + u1.ty.id), u2: t("t_" + u2.ty.id), t1: fmt(t1), t2: fmt(t2) })) +
+      '</ol></div>' +
+      '<div class="week"><h3>' + t("wk2") + '<small>' + t("wk2s") + '</small></h3><ol class="steps">' +
+        step("d67", u3 ? t("s5", { u3: t("t_" + u3.ty.id), er: fmt(expRepos) }) : t("s5b", { u1: t("t_" + u1.ty.id), u2: t("t_" + u2.ty.id), er: fmt(expRepos) })) +
+        step("d89", t("s6")) +
+        step("d10", t("s7", { c: c })) +
+      '</ol></div>';
+
+    // metrics: targets follow from the tickets planned above
+    var opened = t1 + t2 + w2.reduce(function (s, x) { return s + x.k; }, 0);
+    var hrs2w = t1 * u1.net + t2 * u2.net + w2.reduce(function (s, x) { return s + x.k * x.r.net; }, 0);
+    var used = [u1, u2].concat(u3 ? [u3] : []);
+    var avgReview = used.reduce(function (s, r) { return s + r.r; }, 0) / used.length;
+    var mrow = function (k, target) { return '<tr><td data-label="">' + t(k) + '</td><td data-label="' + esc(t("mHow")) + '">' + t(k + "h") + '</td><td class="tg" data-label="' + esc(t("mTarget")) + '">' + target + '</td></tr>'; };
+    $("mBody").innerHTML =
+      mrow("m1", t("m1t", { n: fmt(Math.round(opened * MERGE_RATE)) })) +
+      mrow("m2", t("m2t", { n: fmt(MERGE_RATE * 100) })) +
+      mrow("m3", t("m3t")) +
+      mrow("m4", t("m4t", { n: fmt(avgReview, avgReview % 1 ? 1 : 0) })) +
+      mrow("m5", t("m5t", { n: fmt(hrs2w * MERGE_RATE) }));
+  }
+
+  // ---------- events ----------
+  document.addEventListener("input", function (e) { if (e.target.matches("input")) render(); });
+  $("langBtn").addEventListener("click", function () {
+    lang = lang === "en" ? "ar" : "en";
+    try { localStorage.setItem("dpp-lang", lang); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
+    applyLang();
+  });
+  $("printBtn").addEventListener("click", function () { window.print(); });
+  $("resetAssump").addEventListener("click", function () { resetAssumptions(); render(); });
+  function fillSample() {
+    $("company").value = SAMPLE.company[lang]; $("team").value = SAMPLE.team; $("repos").value = SAMPLE.repos;
+    TYPES.forEach(function (ty) { $("tk-" + ty.id).value = SAMPLE.tickets[ty.id]; });
+    render();
+  }
+  $("sampleBtn").addEventListener("click", fillSample);
+  $("clearBtn").addEventListener("click", function () {
+    ["company", "team", "repos"].forEach(function (id) { $(id).value = ""; });
+    TYPES.forEach(function (ty) { $("tk-" + ty.id).value = ""; });
+    render();
+  });
+
+  applyLang();
+  if (params.get("sample") === "1") fillSample();
+})();
+</script>
+</body>
+</html>
