@@ -292,7 +292,7 @@ footer a{color:var(--cyan);text-decoration:none}
 <script>
 (function () {
   "use strict";
-  var DAYS = 14, WORK_END = 10 / 24, SEC_PER_DAY = 10, COV0 = 58.4, COV1 = 71.2;
+  var DAYS = 14, CLOSE = DAYS - 8 / 24, WORK_END = 10 / 24, SEC_PER_DAY = 10, COV0 = 58.4, COV1 = 71.2;
 
   /* ---------- copy ---------- */
   var I18N = {
@@ -490,7 +490,7 @@ footer a{color:var(--cyan);text-decoration:none}
   TICKETS.sort(function (x, y) { return x.start - y.start; });
   TICKETS.forEach(function (k, i) { k.id = "GHB-" + (1041 + i); k.n = i; });
   var covTotal = 0;
-  TICKETS.forEach(function (k) { if (k.mg <= DAYS) covTotal += k.cov; });
+  TICKETS.forEach(function (k) { if (k.mg <= CLOSE) covTotal += k.cov; });
   var covScale = (COV1 - COV0) / covTotal;
 
   /* ---------- state ---------- */
@@ -710,31 +710,31 @@ footer a{color:var(--cyan);text-decoration:none}
   function renderClock(x) {
     var hrs = x * 24 + 8, day = Math.floor(hrs / 24) + 1, mins = Math.floor(hrs * 60) % 1440;
     var hh = ("0" + Math.floor(mins / 60)).slice(-2), mm = ("0" + Math.floor(mins % 60 / 10) * 10).slice(-2);
-    var label = day > DAYS || x >= DAYS ? t("endT") : t("time", { d: day, hh: hh, mm: mm });
+    var label = x >= CLOSE ? t("endT") : t("time", { d: day, hh: hh, mm: mm });
     $("clockD").textContent = label;
     var ph = phaseOf(Math.min(x, 13.99));
-    $("clockP").textContent = x >= DAYS ? t("ended") : t("pl" + (ph + 1));
+    $("clockP").textContent = x >= CLOSE ? t("ended") : t("pl" + (ph + 1));
     var phs = $("phases").children;
     for (var i = 0; i < phs.length; i++) phs[i].className = i === ph ? "on" : "";
     var sl = $("slider");
     if (!dragging) sl.value = x.toFixed(2);
     sl.style.setProperty("--p", (x / DAYS * 100) + "%");
     sl.setAttribute("aria-valuetext", label);
-    $("lockBar").style.width = (x / DAYS * 100) + "%";
+    $("lockBar").style.width = (Math.min(1, x / CLOSE) * 100) + "%";
   }
 
   function renderSummary() {
-    var M = TICKETS.filter(function (k) { return k.mg <= DAYS; });
+    var M = TICKETS.filter(function (k) { return k.mg <= CLOSE; });
     var repos = {}, by = {}, hrs = 0, java = 0, upg = 0, rev = 0, w1 = [0, 0], w2 = [0, 0], blocks = 0, access = 0;
     M.forEach(function (k) {
       repos[k.repo] = 1; by[k.ty] = (by[k.ty] || 0) + 1; hrs += k.save; rev += (k.mg - k.rs) * 1440;
       if (k.ty === "upgrade") { upg++; if (TPL[k.tpl].java) java++; }
     });
     TICKETS.forEach(function (k) {
-      if (k.pr > DAYS) return;
-      var h = (k.pr - k.start) * 24; if (k.pr < 7) { w1[0] += h; w1[1]++; } else { w2[0] += h; w2[1]++; }
+      if (k.pr > CLOSE) return;
+      var h = (k.pr - k.start) * 24; if (k.pr < 7 - 8 / 24) { w1[0] += h; w1[1]++; } else { w2[0] += h; w2[1]++; }
     });
-    TICKETS.forEach(function (k) { if (k.b0 != null && k.b1 <= DAYS) { blocks++; if (BLOCKS[k.block].access) access++; } });
+    TICKETS.forEach(function (k) { if (k.b0 != null && k.b1 <= CLOSE) { blocks++; if (BLOCKS[k.block].access) access++; } });
     var mix = ["tests", "bugs", "upgrade", "migration", "quality"].map(function (ty) { return fmt(by[ty] || 0) + " " + t("t_" + ty); }).join(" · ");
     var li = function (k, v) { return "<li>" + t(k, v) + "</li>"; };
     $("sumD").innerHTML = li("d1", { m: fmt(M.length), r: fmt(Object.keys(repos).length) }) + li("d2", { a: fmt(COV0, 1), b: fmt(COV1, 1) }) +
@@ -752,9 +752,9 @@ footer a{color:var(--cyan);text-decoration:none}
     $("playBtn").setAttribute("aria-label", t(playing ? "pause" : "play"));
     var live = $("live");
     live.classList.toggle("on", playing);
-    $("liveTxt").textContent = T >= DAYS ? t("ended") : t(playing ? "live" : "paused");
+    $("liveTxt").textContent = T >= CLOSE ? t("ended") : t(playing ? "live" : "paused");
     document.querySelectorAll("#speedSeg button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-s") === speed)); });
-    $("summary").classList.toggle("open", T >= DAYS);
+    $("summary").classList.toggle("open", T >= CLOSE);
   }
 
   function applyLang() {
