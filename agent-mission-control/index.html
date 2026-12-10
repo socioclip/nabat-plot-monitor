@@ -762,7 +762,7 @@ footer a{color:var(--cyan);text-decoration:none}
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     var lb = $("langBtn");
-    lb.textContent = t("langBtn"); lb.lang = lang === "ar" ? "en" : "ar"; lb.setAttribute("aria-label", t("langAria"));
+    lb.textContent = t("langBtn"); lb.lang = lang === "ar" ? "en" : "ar"; lb.title = t("langAria");
     $("speedSeg").setAttribute("aria-label", t("speedAria"));
     $("slider").setAttribute("aria-label", t("sliderAria"));
     $("kpis").setAttribute("aria-label", t("k1") + " · " + t("k2") + " · " + t("k3") + " · " + t("k4"));
