@@ -349,6 +349,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
       s2: "Connect source control and pick {pr} pilot repos with reliable CI. Set up the environment so Devin can install, build and run tests.",
       s3: "Record the baseline: last month's cycle time and review time on those repos.",
       s4: "Run <b>{u1}</b> and <b>{u2}</b> on real backlog tickets (about {t1} and {t2} tickets). An engineer reviews every PR.",
+      s4n: "Run <b>{u1}</b> and <b>{u2}</b> on real backlog tickets. An engineer reviews every PR.",
       s5: "Expand to <b>{u3}</b> and to {er} repos. Turn instructions you repeat into reusable playbooks.",
       s5b: "Expand <b>{u1}</b> and <b>{u2}</b> to {er} repos. Turn instructions you repeat into reusable playbooks.",
       s6: "Measure PRs merged, merge rate, cycle time and review time against the baseline.",
@@ -396,6 +397,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
       s2: "ربط نظام إدارة الشيفرة واختيار {pr} مستودعات للتجربة لديها CI موثوق. تجهيز البيئة ليتمكن Devin من التثبيت والبناء وتشغيل الاختبارات.",
       s3: "تسجيل خط الأساس: زمن الدورة وزمن المراجعة في الشهر الماضي لهذه المستودعات.",
       s4: "تشغيل <b>{u1}</b> و<b>{u2}</b> على تذاكر حقيقية من قائمة العمل (نحو {t1} و{t2} تذاكر). يراجع مهندسٌ كل طلب دمج.",
+      s4n: "تشغيل <b>{u1}</b> و<b>{u2}</b> على تذاكر حقيقية من قائمة العمل. يراجع مهندسٌ كل طلب دمج.",
       s5: "التوسّع إلى <b>{u3}</b> وإلى {er} مستودعات. تحويل التعليمات المتكررة إلى أدلة تشغيل قابلة لإعادة الاستخدام.",
       s5b: "توسيع <b>{u1}</b> و<b>{u2}</b> إلى {er} مستودعات. تحويل التعليمات المتكررة إلى أدلة تشغيل قابلة لإعادة الاستخدام.",
       s6: "قياس طلبات الدمج المدموجة ونسبة الدمج وزمن الدورة وزمن المراجعة مقارنةً بخط الأساس.",
@@ -449,6 +451,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     ticketsEl.appendChild(row);
 
     var tr = document.createElement("tr");
+    tr.setAttribute("data-ty", ty.id);
     tr.innerHTML =
       '<td class="type"><span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:' + ty.color + '"></i><span data-i18n="t_' + ty.id + '"></span></span></td>' +
       '<td class="num" data-l="cTickets" id="mx-' + ty.id + '">0</td>' +
@@ -471,7 +474,11 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     document.querySelectorAll("[data-i18n-ph]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-i18n-ph")); });
-    document.querySelectorAll("[data-l]").forEach(function (el) { el.setAttribute("data-label", t(el.getAttribute("data-l"))); });
+    document.querySelectorAll("[data-l]").forEach(function (el) {
+      el.setAttribute("data-label", t(el.getAttribute("data-l")));
+      var input = el.querySelector("input");
+      if (input) input.setAttribute("aria-label", t("t_" + el.parentNode.getAttribute("data-ty")) + " · " + t(el.getAttribute("data-l")));
+    });
     var lb = $("langBtn");
     lb.textContent = t("langBtn"); lb.lang = lang === "ar" ? "en" : "ar"; lb.setAttribute("aria-label", t("langAria"));
     document.title = t("brand") + " · " + (lang === "ar" ? "سيد سرفراز أحمد" : "Syed Sarfaraz Ahmed");
@@ -490,8 +497,8 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
       return { ty: ty, idx: i, n: n, h: h, s: s, r: r, suitable: suitable, net: net, freed: suitable * net };
     });
     var ranked = rows.slice().sort(function (a, b) {
-      var az = a.n > 0 ? 1 : 0, bz = b.n > 0 ? 1 : 0;
-      if (az !== bz) return bz - az;                       // types with tickets first
+      var az = a.suitable > 0 ? 1 : 0, bz = b.suitable > 0 ? 1 : 0;
+      if (az !== bz) return bz - az;                       // types with agent-suitable tickets first
       if (a.ty.scope !== b.ty.scope) return b.ty.scope - a.ty.scope;   // well-scoped work first
       if (a.freed !== b.freed) return b.freed - a.freed;   // then by hours freed
       return a.idx - b.idx;
@@ -502,7 +509,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
   }
 
   // tickets to run for one use case over a number of pilot days
-  function planned(row, days) { return row.n > 0 ? clamp(Math.round(row.suitable * days / WORKDAYS), 2, 20) : 0; }
+  function planned(row, days) { return row.suitable > 0 ? clamp(Math.round(row.suitable * days / WORKDAYS), 1, 20) : 0; }
 
   function render() {
     var m = compute();
@@ -521,21 +528,21 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
     $("estTotal").textContent = fmt(m.total, m.total % 1 ? 1 : 0);
 
     // use cases
-    var withTickets = m.ranked.filter(function (r) { return r.n > 0; }).length;
+    var withTickets = m.ranked.filter(function (r) { return r.suitable > 0; }).length;
     $("uc").innerHTML = m.ranked.map(function (r, i) {
-      var stage = r.n === 0 || r.ty.id === "features" || i > 2 ? "later" : i < 2 ? "w1" : "w2";
+      var stage = r.suitable === 0 || r.ty.id === "features" || i > 2 ? "later" : i < 2 ? "w1" : "w2";
       var meta = r.n > 0 ? t("ucMeta", { n: fmt(r.n), h: fmt(r.freed) }) : t("ucZero");
-      return '<li class="' + (r.n === 0 && withTickets ? "zero" : "") + '">' +
+      return '<li class="' + (r.suitable === 0 && withTickets ? "zero" : "") + '">' +
         '<span class="rk" style="background:' + r.ty.color + '">' + (i + 1) + '</span>' +
         '<div><div class="t">' + t("t_" + r.ty.id) + '</div><div class="r">' + t("r_" + r.ty.id) + '</div><div class="m">' + meta + '</div></div>' +
         '<span class="tag ' + stage + '">' + t(stage) + '</span></li>';
     }).join("");
 
     // plan
-    var pool = m.ranked.filter(function (r) { return r.n > 0 && r.ty.id !== "features"; });
-    if (pool.length < 2) pool = m.ranked.filter(function (r) { return r.ty.id !== "features"; });
-    var u1 = pool[0], u2 = pool[1], u3 = pool[2] && pool[2].n > 0 ? pool[2] : null;
-    var squad = team ? clamp(Math.round(team / 15), 2, 6) : 2;
+    var pool = m.ranked.filter(function (r) { return r.suitable > 0 && r.ty.id !== "features"; });
+    if (pool.length < 2) pool = pool.concat(m.ranked.filter(function (r) { return r.ty.id !== "features" && pool.indexOf(r) < 0; }));
+    var u1 = pool[0], u2 = pool[1], u3 = pool[2] && pool[2].suitable > 0 ? pool[2] : null;
+    var squad = team ? clamp(Math.round(team / 15), Math.max(1, Math.min(2, Math.floor(team))), 6) : 2;
     var pilotRepos = repos ? clamp(Math.min(3, repos), 1, 3) : 3;
     var expRepos = repos ? Math.max(pilotRepos, Math.min(repos, pilotRepos * 2)) : pilotRepos * 2;
     var t1 = planned(u1, 3), t2 = planned(u2, 3);
@@ -546,7 +553,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
         step("d1", t("s1", { c: c, sq: fmt(squad) })) +
         step("d12", t("s2", { pr: fmt(pilotRepos) })) +
         step("d2", t("s3")) +
-        step("d35", t("s4", { u1: t("t_" + u1.ty.id), u2: t("t_" + u2.ty.id), t1: fmt(t1 || 2), t2: fmt(t2 || 2) })) +
+        step("d35", t(t1 && t2 ? "s4" : "s4n", { u1: t("t_" + u1.ty.id), u2: t("t_" + u2.ty.id), t1: fmt(t1), t2: fmt(t2) })) +
       '</ol></div>' +
       '<div class="week"><h3>' + t("wk2") + '<small>' + t("wk2s") + '</small></h3><ol class="steps">' +
         step("d67", u3 ? t("s5", { u3: t("t_" + u3.ty.id), er: fmt(expRepos) }) : t("s5b", { u1: t("t_" + u1.ty.id), u2: t("t_" + u2.ty.id), er: fmt(expRepos) })) +
