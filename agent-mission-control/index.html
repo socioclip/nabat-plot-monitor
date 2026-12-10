@@ -472,7 +472,7 @@ footer a{color:var(--cyan);text-decoration:none}
       k.pr = t + dur + (k.b0 ? k.b1 - k.b0 : 0);
       k.rs = nextWork(k.pr + rr(.01, .05)) + rr(.005, .07);
       var rl = rr(.012, .04) * (day < 4 ? 1.5 : 1);
-      if (!inWork(k.rs) || !inWork(k.rs + rl)) k.rs = nextWork(Math.floor(k.rs) + WORK_END) + rr(.005, .03);
+      if (!inWork(k.rs) || !inWork(k.rs + rl)) k.rs = (inWork(k.rs) ? Math.floor(k.rs) + 1 : nextWork(k.rs)) + rr(.005, .03);
       k.mg = k.rs + rl;
       k.save = TYPES[ty].save * rr(.75, 1.25);
       k.cov = TYPES[ty].cov * rr(.6, 1.4);
