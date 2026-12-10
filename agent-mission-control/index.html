@@ -729,6 +729,9 @@ footer a{color:var(--cyan);text-decoration:none}
     M.forEach(function (k) {
       repos[k.repo] = 1; by[k.ty] = (by[k.ty] || 0) + 1; hrs += k.save; rev += (k.mg - k.rs) * 1440;
       if (k.ty === "upgrade") { upg++; if (TPL[k.tpl].java) java++; }
+    });
+    TICKETS.forEach(function (k) {
+      if (k.pr > DAYS) return;
       var h = (k.pr - k.start) * 24; if (k.pr < 7) { w1[0] += h; w1[1]++; } else { w2[0] += h; w2[1]++; }
     });
     TICKETS.forEach(function (k) { if (k.b0 != null && k.b1 <= DAYS) { blocks++; if (BLOCKS[k.block].access) access++; } });
