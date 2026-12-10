@@ -707,9 +707,9 @@ footer a{color:var(--cyan);text-decoration:none}
 
   function phaseOf(x) { return x < 1 ? 0 : x < 4 ? 1 : x < 11 ? 2 : 3; }
   function renderClock(x) {
-    var day = Math.min(DAYS, Math.floor(x) + 1), mins = Math.floor(((x - Math.floor(x)) * 24 + 8) * 60) % 1440;
+    var hrs = x * 24 + 8, day = Math.floor(hrs / 24) + 1, mins = Math.floor(hrs * 60) % 1440;
     var hh = ("0" + Math.floor(mins / 60)).slice(-2), mm = ("0" + Math.floor(mins % 60 / 10) * 10).slice(-2);
-    var label = x >= DAYS ? t("endT") : t("time", { d: day, hh: hh, mm: mm });
+    var label = day > DAYS || x >= DAYS ? t("endT") : t("time", { d: day, hh: hh, mm: mm });
     $("clockD").textContent = label;
     var ph = phaseOf(Math.min(x, 13.99));
     $("clockP").textContent = x >= DAYS ? t("ended") : t("pl" + (ph + 1));
