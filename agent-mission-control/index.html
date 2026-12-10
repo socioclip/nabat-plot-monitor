@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080D">
+<title>Agent Mission Control · Simulated pilot · Syed Sarfaraz Ahmed</title>
+<meta name="description" content="Agent Mission Control: an animated, simulated control room for a fictional Gulf bank running a 14-day AI coding-agent pilot. English and Arabic.">
+<meta property="og:title" content="Agent Mission Control · Simulated pilot">
+<meta property="og:description" content="Replay a simulated 14-day AI coding-agent pilot at a fictional Gulf bank. English and Arabic.">
+<meta property="og:url" content="https://sarfaraz27.vercel.app/agent-mission-control">
+<link rel="canonical" href="https://sarfaraz27.vercel.app/agent-mission-control">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305080D'/%3E%3Ccircle cx='16' cy='19' r='7' fill='%233BE0D0'/%3E%3Crect x='4' y='19' width='24' height='9' fill='%2305080D'/%3E%3Crect x='5' y='20' width='22' height='2' rx='1' fill='%233BE0D0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#05080D;--bg-2:#080D14;--panel:#0B121B;--panel-2:#0F1823;--line:rgba(130,170,210,.13);--line-2:rgba(130,170,210,.22);
+  --ink:#E7EEF6;--ink-2:#A3B2C3;--ink-3:#6F8196;
+  --cyan:#3BE0D0;--cyan-soft:rgba(59,224,208,.12);--blue:#5B8CFF;--green:#3DDC97;--green-soft:rgba(61,220,151,.12);
+  --amber:#FFB547;--amber-soft:rgba(255,181,71,.13);--violet:#C084FC;--sky:#38BDF8;
+  --radius:16px;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --arabic:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background-image:radial-gradient(1200px 600px at 15% -10%,rgba(59,224,208,.10),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(91,140,255,.10),transparent 60%),
+  linear-gradient(rgba(130,170,210,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(130,170,210,.035) 1px,transparent 1px);
+  background-size:auto,auto,44px 44px,44px 44px;background-attachment:fixed}
+html[lang=ar] body{font-family:var(--arabic)}
+html[lang=ar] .caps{letter-spacing:0!important;text-transform:none!important}
+button{font:inherit;color:inherit}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px}
+.panel{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 20px 50px -30px rgba(0,0,0,.8)}
+.caps{text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:600;color:var(--ink-3)}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(5,8,13,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;min-height:62px}
+.logo{width:34px;height:34px;flex:none}
+.brand{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand b{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.sim{color:var(--amber);border-color:rgba(255,181,71,.4);background:var(--amber-soft)}
+.pill.live{color:var(--ink-2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
+.live.on .dot{background:var(--green);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.55)}70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.07);border-color:rgba(130,170,210,.35)}
+.btn:focus-visible,.seg button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#langBtn{font-family:var(--arabic)}
+html[lang=ar] #langBtn{font-family:var(--sans)}
+
+/* counters */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px 0}
+.kpi{padding:14px 16px 13px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--c,var(--cyan));opacity:.9}
+.kpi .v{font:600 30px/1.1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:6px;color:var(--ink);white-space:nowrap}
+.kpi .v small{font-size:15px;color:var(--ink-2);font-weight:400;margin-inline-start:3px}
+.kpi .s{font-size:12px;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* timeline */
+.timeline{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:14px;padding:12px 16px;margin-bottom:16px}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--cyan);color:#04201D;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 24px -4px rgba(59,224,208,.6);transition:transform .15s}
+.play:hover{transform:scale(1.05)}
+.play svg{width:18px;height:18px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:6px 11px;font:600 12.5px var(--mono);color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed=true]{background:rgba(59,224,208,.16);color:var(--cyan)}
+.track{min-width:0}
+.phases{display:grid;grid-template-columns:1fr 3fr 7fr 3fr;gap:3px;margin-bottom:6px}
+.phases div{height:4px;border-radius:3px;background:var(--line-2);position:relative}
+.phases div.on{background:var(--cyan)}
+.phases span{position:absolute;top:7px;inset-inline-start:0;font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+.phases div.on span{color:var(--cyan)}
+input[type=range]{width:100%;margin:22px 0 0;height:22px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--cyan) var(--p,0%),rgba(130,170,210,.18) var(--p,0%))}
+html[dir=rtl] input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(270deg,var(--cyan) var(--p,0%),rgba(130,170,210,.18) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;margin-top:-6px;box-shadow:0 0 0 4px rgba(59,224,208,.3),0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(130,170,210,.18)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--cyan)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(59,224,208,.3)}
+.ticks{display:flex;justify-content:space-between;font:10.5px var(--mono);color:var(--ink-3);padding:0 4px}
+.clock{text-align:end;min-width:150px}
+.clock .d{font:600 18px var(--mono);white-space:nowrap}
+.clock .p{font-size:12px;color:var(--ink-2);white-space:nowrap}
+
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px 0;flex-wrap:wrap}
+.ph h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.ph .sub{font-size:12.5px;color:var(--ink-3)}
+
+/* kanban */
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:14px 16px 16px}
+.col{background:rgba(255,255,255,.018);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:470px;display:flex;flex-direction:column}
+.col.w{min-height:470px}
+.ch{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:0 2px}
+.ch i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none}
+.ch b{font-size:12.5px;font-weight:600}
+.ch .n{margin-inline-start:auto;font:600 12px var(--mono);color:var(--ink-2);background:rgba(255,255,255,.05);border-radius:6px;padding:1px 7px}
+.cards{display:flex;flex-direction:column;gap:7px}
+.more{font-size:11.5px;color:var(--ink-3);text-align:center;padding:6px 0 0;min-height:24px}
+.card{position:relative;background:linear-gradient(180deg,#132030,#0F1A27);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px 8px;border-inline-start:3px solid var(--tc);will-change:transform}
+.card .r1{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card .tid{font:600 10.5px var(--mono);color:var(--ink-3)}
+.card .chip{font-size:10px;font-weight:600;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.card .tt{font-size:12.5px;font-weight:600;line-height:1.3;margin:4px 0 5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .r3{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--ink-3)}
+.card .repo{font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card .who{white-space:nowrap;color:var(--ink-2)}
+.card .bt{display:none;font-size:10px;font-weight:700;color:var(--amber)}
+.card.blocked{border-color:rgba(255,181,71,.55);box-shadow:0 0 18px -6px rgba(255,181,71,.6)}
+.card.blocked .bt{display:inline}
+.card.blocked .chip{display:none}
+.card.merged{opacity:.8}
+.card.merged .tt{color:var(--ink-2)}
+
+/* agents */
+.agents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:14px 16px 16px}
+.agent{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .4s,box-shadow .4s,background .4s;min-width:0}
+.agent .h{display:flex;align-items:center;gap:9px}
+.av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:13px;background:rgba(59,224,208,.12);color:var(--cyan);position:relative;flex:none}
+.av::after{content:"";position:absolute;inset-inline-end:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:var(--sc,var(--ink-3));border:2px solid var(--panel)}
+.agent .nm{font-weight:600;font-size:13px;line-height:1.2;min-width:0}
+.agent .sp{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{margin-inline-start:auto;font:600 10px var(--mono);letter-spacing:.06em;color:var(--sc,var(--ink-3));border:1px solid currentColor;border-radius:5px;padding:1px 6px;white-space:nowrap;opacity:.9}
+html[lang=ar] .st{font-family:var(--arabic);letter-spacing:0}
+.agent .l1{font-size:12.5px;font-weight:500;line-height:1.35;min-height:34px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.agent .l2{font:11px/1.4 var(--mono);color:var(--ink-3);min-height:31px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[lang=ar] .agent .l2{font-family:var(--arabic);font-size:11.5px}
+.prog{height:4px;border-radius:4px;background:rgba(130,170,210,.14);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sc,var(--cyan));border-radius:4px;transition:width .25s linear}
+.agent.working{--sc:var(--cyan)}
+.agent.setup{--sc:var(--blue)}
+.agent.blocked{--sc:var(--amber);border-color:rgba(255,181,71,.5);background:rgba(255,181,71,.05);box-shadow:0 0 26px -10px rgba(255,181,71,.7)}
+.agent.blocked .l2{color:var(--amber)}
+.agent.resumed{--sc:var(--green);border-color:rgba(61,220,151,.5);box-shadow:0 0 26px -10px rgba(61,220,151,.7)}
+.agent.resumed .l2{color:var(--green)}
+.agent.idle,.agent.done{--sc:var(--ink-3)}
+.agent.standby{--sc:var(--ink-3);opacity:.55}
+.fx{animation:fx .5s ease}
+@keyframes fx{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* summary */
+.summary{margin:16px 0 0;overflow:hidden;position:relative}
+.summary .ph{padding-bottom:4px}
+.lock{display:flex;align-items:center;gap:14px;padding:18px 16px 20px;color:var(--ink-2);flex-wrap:wrap}
+.lock .bar2{flex:1;min-width:160px;height:6px;border-radius:6px;background:rgba(130,170,210,.14);overflow:hidden}
+.lock .bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0}
+.sum{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 16px 18px}
+.summary.open .sum{display:grid;animation:fx .6s ease}
+.summary.open .lock{display:none}
+.summary.open{border-color:rgba(59,224,208,.35);box-shadow:0 0 60px -30px rgba(59,224,208,.7)}
+.sc{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.sc h3{margin:0 0 10px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.sc h3 i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.sc ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.sc li{position:relative;padding-inline-start:16px;color:var(--ink-2);font-size:13px;line-height:1.45}
+.sc li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:6px;height:6px;border-radius:2px;background:var(--c)}
+.sc li b{color:var(--ink);font-family:var(--mono);font-weight:600}
+html[lang=ar] .sc li b{font-family:var(--arabic)}
+.badge-illus{font-size:11.5px;color:var(--amber)}
+
+footer{padding:26px 0 40px;color:var(--ink-3);font-size:12.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--cyan);text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:1180px){
+  .agents{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi .v{font-size:26px}
+}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board{grid-template-columns:minmax(0,1fr);gap:8px}
+  .col,.col.w{min-height:0}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-height:76px}
+  .more{text-align:start;padding-top:4px;min-height:0}
+  .sum{grid-template-columns:minmax(0,1fr)}
+  .agents{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .wrap{padding:0 12px}
+  .bar{gap:8px;min-height:56px}
+  .brand b{font-size:14px}
+  .brand span{font-size:11px}
+  .pill.live{display:none}
+  .pill.sim{padding:4px 8px;font-size:11px}
+  .kpis{gap:8px;padding:10px 0}
+  .kpi{padding:11px 12px}
+  .kpi .v{font-size:22px}
+  .kpi .v small{font-size:12px}
+  .kpi .s{font-size:11px}
+  body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  .logo{display:none}
+  .timeline{position:fixed;inset-inline:8px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;z-index:15;box-shadow:0 -10px 40px -10px rgba(0,0,0,.8);grid-template-columns:auto 1fr auto;grid-template-areas:"play clock seg" "track track track";gap:6px 10px;padding:10px 12px;background:rgba(11,18,27,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .play{grid-area:play;width:40px;height:40px}
+  .seg{grid-area:seg}
+  .track{grid-area:track}
+  .clock{grid-area:clock;text-align:start;min-width:0}
+  .clock .d{font-size:15px}
+  .clock .p{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+  .phases span{display:none}
+  input[type=range]{margin-top:4px}
+  .ticks span:nth-child(even){visibility:hidden}
+  .agents{grid-template-columns:minmax(0,1fr);gap:8px}
+  .agent{padding:10px 12px;gap:6px}
+  .agent .l1{min-height:0}
+  .agent .l2{min-height:0}
+  .ph{padding:12px 12px 0}
+  .board,.agents{padding:12px}
+  .sum{padding:12px}
+  .card .tt{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .live.on .dot{animation:none}
+  .fx,.summary.open .sum{animation:none}
+}
+@media print{header.top,.timeline{position:static}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0E1A26" stroke="rgba(130,170,210,.25)"/><circle cx="17" cy="20" r="7.5" fill="#3BE0D0"/><rect x="3" y="20" width="28" height="11" fill="#0E1A26"/><rect x="6" y="21" width="22" height="2" rx="1" fill="#3BE0D0"/><rect x="10" y="25" width="14" height="1.6" rx=".8" fill="#3BE0D0" opacity=".5"/></svg>
+    <div class="brand"><b data-i18n="brand"></b><span><span data-i18n="bank"></span> · <span data-i18n="fict"></span></span></div>
+    <span class="spacer"></span>
+    <span class="pill sim caps" style="color:var(--amber)" data-i18n="sim"></span>
+    <span class="pill live" id="live"><i class="dot"></i><span id="liveTxt"></span></span>
+    <button class="btn" id="langBtn" type="button"></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Pilot counters" id="kpis">
+    <div class="panel kpi" style="--c:var(--green)"><div class="caps" data-i18n="k1"></div><div class="v" id="kPrs">0</div><div class="s" id="kPrsS"></div></div>
+    <div class="panel kpi" style="--c:var(--cyan)"><div class="caps" data-i18n="k2"></div><div class="v"><span id="kHrs">0</span><small data-i18n="hrs"></small></div><div class="s" id="kHrsS"></div></div>
+    <div class="panel kpi" style="--c:var(--violet)"><div class="caps" data-i18n="k3"></div><div class="v"><span id="kCov">0</span><small>%</small></div><div class="s" id="kCovS"></div></div>
+    <div class="panel kpi" style="--c:var(--amber)"><div class="caps" data-i18n="k4"></div><div class="v"><span id="kTtp">–</span><small data-i18n="hrs"></small></div><div class="s" data-i18n="k4s"></div></div>
+  </section>
+
+  <section class="panel timeline" id="timeline">
+    <button class="play" id="playBtn" type="button"><svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><svg id="icoPause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg></button>
+    <div class="seg" role="group" id="speedSeg"><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="5" aria-pressed="false">5×</button></div>
+    <div class="track">
+      <div class="phases" id="phases"><div><span data-i18n="ph1"></span></div><div><span data-i18n="ph2"></span></div><div><span data-i18n="ph3"></span></div><div><span data-i18n="ph4"></span></div></div>
+      <input type="range" id="slider" min="0" max="14" step="0.01" value="0">
+      <div class="ticks mono" id="ticks"></div>
+    </div>
+    <div class="clock"><div class="d" id="clockD"></div><div class="p" id="clockP"></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="ph"><h2 data-i18n="board"></h2><span class="sub" data-i18n="boardSub"></span></div>
+      <div class="board" id="board"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2 data-i18n="agentsH"></h2><span class="sub" id="agentsSub"></span></div>
+      <div class="agents" id="agents"></div>
+    </section>
+  </div>
+
+  <section class="panel summary" id="summary">
+    <div class="ph"><h2 data-i18n="sumH"></h2><span class="badge-illus" data-i18n="illus"></span></div>
+    <div class="lock"><span data-i18n="sumLocked"></span><span class="bar2"><i id="lockBar"></i></span><button class="btn" id="skipBtn" type="button" data-i18n="skip"></button></div>
+    <div class="sum">
+      <div class="sc" style="--c:var(--green)"><h3><i></i><span data-i18n="sumDelivered"></span></h3><ul id="sumD"></ul></div>
+      <div class="sc" style="--c:var(--amber)"><h3><i></i><span data-i18n="sumHumans"></span></h3><ul id="sumH"></ul></div>
+      <div class="sc" style="--c:var(--cyan)"><h3><i></i><span data-i18n="sumNext"></span></h3><ul id="sumN"></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="foot"></span>
+    <a href="/" data-i18n="back"></a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var DAYS = 14, WORK_END = 10 / 24, SEC_PER_DAY = 10, COV0 = 58.4, COV1 = 71.2;
+
+  /* ---------- copy ---------- */
+  var I18N = {
+    en: {
+      brand: "Agent Mission Control", bank: "Gulf Horizon Bank", fict: "fictional bank", sim: "Simulated pilot", langBtn: "العربية", langAria: "Switch to Arabic",
+      live: "Replaying", paused: "Paused", ended: "Pilot complete",
+      k1: "PRs merged", k1s: "{n} open or in review", k2: "Engineer-hours saved", k2s: "≈ {n} engineer-weeks", k3: "Test coverage", k3s: "Baseline {n}%",
+      k4: "Avg time, ticket → PR", k4s: "Rolling 48-hour average", hrs: "h",
+      endT: "Day 14 · close", play: "Play", pause: "Pause", speedAria: "Playback speed", sliderAria: "Pilot day", time: "Day {d} · {hh}:{mm}",
+      ph1: "Setup", ph2: "Onboarding", ph3: "Scale-up", ph4: "Measure",
+      pl1: "Access, environments and baselines", pl2: "First use cases: tests and upgrades", pl3: "All 10 agents on the backlog", pl4: "Measure and read out",
+      board: "Ticket flow", boardSub: "Agents open PRs; a human reviews and merges every one.",
+      c_backlog: "Backlog", c_working: "Agent working", c_pr: "PR open", c_review: "Human review", c_merged: "Merged",
+      more: "+{n} more", blockedTag: "Blocked",
+      agentsH: "Agents", agentsSub: "{w} working · {b} blocked · {i} idle",
+      s_working: "WORKING", s_blocked: "BLOCKED", s_setup: "SETUP", s_idle: "IDLE", s_standby: "STANDBY", s_done: "DONE", s_resumed: "RESUMED",
+      t_upgrade: "Upgrade", t_tests: "Tests", t_bugs: "Bug fix", t_migration: "Migration", t_quality: "Code quality",
+      st1: "Exploring the codebase and planning", st2: "Editing {n} files", st3: "Running tests · {a}/{b} passing", st4: "Writing the PR description",
+      su0: "Setting up", su1: "Connecting to repositories (read-only)", su2: "Building the dev environment for {r}", su3: "Running the baseline test suite in {r}", su4: "Indexing {r}",
+      blocked: "Blocked · needs human input", resumed: "{who} answered · resuming", idle: "Picking the next ticket from the backlog", idleT: "Waiting for the next ticket",
+      standby: "Standing by · joins on Day {d}", standbyT: "Not started yet", done: "Pilot complete · handover notes written", doneT: "Finished",
+      sumH: "End-of-pilot summary", illus: "Simulated · illustrative numbers", sumLocked: "Unlocks at the end of Day 14.", skip: "Jump to Day 14",
+      sumDelivered: "What was delivered", sumHumans: "What humans did", sumNext: "Recommended next phase",
+      d1: "<b>{m}</b> PRs merged across <b>{r}</b> repositories", d2: "Test coverage up from <b>{a}%</b> to <b>{b}%</b>",
+      d3: "<b>{j}</b> Java 8 → 17 upgrades and <b>{u}</b> upgrades in total", d4: "<b>{h}</b> engineer-hours saved (illustrative)",
+      d5: "Ticket → PR down from <b>{a} h</b> in week 1 to <b>{b} h</b> in week 2", d6: "Mix: {mix}",
+      h1: "Reviewed and merged all <b>{m}</b> PRs; no agent merged its own code", h2: "Average human review: <b>{a} min</b> per PR",
+      h3: "Answered <b>{b}</b> blocking questions on access, business rules and API changes", h4: "Turned repeated instructions into <b>6</b> reusable playbooks",
+      h5: "Ran Day 1 setup: single sign-on, read-only repo access and sandboxes",
+      n1: "Grow from 10 to 25 agents across 3 more squads (cards, lending, mobile)", n2: "Make the Java 17 and test-coverage playbooks the default for every Java service",
+      n3: "Pre-approve staging credentials and test-data rules: <b>{a}</b> of <b>{b}</b> blocks were access questions", n4: "Phase 2 targets: <b>{p}</b> PRs a week, review under 30 min, coverage <b>{c}%</b>",
+      n5: "Keep two human reviewers on core-ledger and payments-service",
+      foot: "Gulf Horizon Bank is fictional. Every ticket, agent and number on this page is simulated.", back: "Portfolio"
+    },
+    ar: {
+      brand: "مركز التحكم بالوكلاء", bank: "بنك أفق الخليج", fict: "بنك خيالي", sim: "تجربة محاكاة", langBtn: "English", langAria: "التبديل إلى الإنجليزية",
+      live: "إعادة تشغيل", paused: "متوقف مؤقتاً", ended: "انتهت التجربة",
+      k1: "طلبات دمج تم دمجها", k1s: "{n} مفتوحة أو قيد المراجعة", k2: "ساعات هندسية تم توفيرها", k2s: "≈ {n} أسابيع عمل هندسية", k3: "تغطية الاختبارات", k3s: "خط الأساس {n}%",
+      k4: "متوسط الوقت من التذكرة إلى طلب الدمج", k4s: "متوسط آخر 48 ساعة", hrs: "س",
+      endT: "اليوم 14 · الختام", play: "تشغيل", pause: "إيقاف مؤقت", speedAria: "سرعة التشغيل", sliderAria: "يوم التجربة", time: "اليوم {d} · {hh}:{mm}",
+      ph1: "الإعداد", ph2: "الانضمام", ph3: "التوسّع", ph4: "القياس",
+      pl1: "الصلاحيات والبيئات وخطوط الأساس", pl2: "أولى حالات الاستخدام: الاختبارات والترقيات", pl3: "الوكلاء العشرة يعملون على قائمة المهام", pl4: "القياس وعرض النتائج",
+      board: "تدفّق التذاكر", boardSub: "يفتح الوكلاء طلبات الدمج، ويراجع إنسانٌ كل طلب ويدمجه.",
+      c_backlog: "قائمة المهام", c_working: "الوكيل يعمل", c_pr: "طلب دمج مفتوح", c_review: "مراجعة بشرية", c_merged: "تم الدمج",
+      more: "+{n} أخرى", blockedTag: "متوقف",
+      agentsH: "الوكلاء", agentsSub: "{w} يعمل · {b} متوقف · {i} خامل",
+      s_working: "يعمل", s_blocked: "متوقف", s_setup: "إعداد", s_idle: "خامل", s_standby: "بانتظار", s_done: "انتهى", s_resumed: "استأنف",
+      t_upgrade: "ترقية", t_tests: "اختبارات", t_bugs: "إصلاح خلل", t_migration: "ترحيل", t_quality: "جودة الشيفرة",
+      st1: "استكشاف الشيفرة ووضع الخطة", st2: "تعديل {n} ملفات", st3: "تشغيل الاختبارات · {a}/{b} ناجحة", st4: "كتابة وصف طلب الدمج",
+      su0: "الإعداد", su1: "الاتصال بالمستودعات (قراءة فقط)", su2: "تجهيز بيئة التطوير لـ {r}", su3: "تشغيل اختبارات خط الأساس في {r}", su4: "فهرسة {r}",
+      blocked: "متوقف · يحتاج إلى تدخل بشري", resumed: "أجاب {who} · استئناف العمل", idle: "اختيار التذكرة التالية من قائمة المهام", idleT: "بانتظار التذكرة التالية",
+      standby: "في الانتظار · ينضم في اليوم {d}", standbyT: "لم يبدأ بعد", done: "انتهت التجربة · كُتبت ملاحظات التسليم", doneT: "انتهى العمل",
+      sumH: "ملخص نهاية التجربة", illus: "محاكاة · أرقام توضيحية", sumLocked: "يظهر في نهاية اليوم 14.", skip: "الانتقال إلى اليوم 14",
+      sumDelivered: "ما تم تسليمه", sumHumans: "ما قام به البشر", sumNext: "المرحلة التالية الموصى بها",
+      d1: "دمج <b>{m}</b> طلب دمج في <b>{r}</b> مستودعاً", d2: "ارتفاع تغطية الاختبارات من <b>{a}%</b> إلى <b>{b}%</b>",
+      d3: "<b>{j}</b> ترقية من Java 8 إلى 17، و<b>{u}</b> ترقية إجمالاً", d4: "توفير <b>{h}</b> ساعة هندسية (تقديري)",
+      d5: "انخفاض الوقت من التذكرة إلى طلب الدمج من <b>{a} س</b> في الأسبوع الأول إلى <b>{b} س</b> في الأسبوع الثاني", d6: "التوزيع: {mix}",
+      h1: "مراجعة جميع طلبات الدمج (<b>{m}</b>) ودمجها؛ لم يدمج أي وكيل شيفرته بنفسه", h2: "متوسط المراجعة البشرية: <b>{a} دقيقة</b> لكل طلب",
+      h3: "الإجابة عن <b>{b}</b> سؤالاً معطِّلاً حول الصلاحيات وقواعد العمل وتغييرات الواجهات", h4: "تحويل التعليمات المتكررة إلى <b>6</b> أدلة عمل قابلة لإعادة الاستخدام",
+      h5: "تنفيذ إعداد اليوم الأول: الدخول الموحّد وصلاحيات قراءة المستودعات والبيئات المعزولة",
+      n1: "التوسّع من 10 إلى 25 وكيلاً في 3 فرق إضافية (البطاقات، التمويل، الجوال)", n2: "اعتماد دليلَي ترقية Java 17 وتغطية الاختبارات افتراضياً لكل خدمات Java",
+      n3: "الموافقة المسبقة على بيانات دخول بيئة الاختبار وقواعد بيانات الاختبار: <b>{a}</b> من أصل <b>{b}</b> حالات توقف كانت أسئلة صلاحيات", n4: "أهداف المرحلة الثانية: <b>{p}</b> طلب دمج أسبوعياً، ومراجعة في أقل من 30 دقيقة، وتغطية <b>{c}%</b>",
+      n5: "إبقاء مراجعَين بشريين على core-ledger و payments-service",
+      foot: "بنك أفق الخليج بنك خيالي. كل التذاكر والوكلاء والأرقام في هذه الصفحة محاكاة.", back: "معرض الأعمال"
+    }
+  };
+
+  var TYPES = {
+    upgrade:   { c: "#5B8CFF", dur: .42, save: 7,   cov: .03 },
+    tests:     { c: "#3DDC97", dur: .26, save: 3.5, cov: 1 },
+    bugs:      { c: "#FFB547", dur: .30, save: 4,   cov: .12 },
+    migration: { c: "#C084FC", dur: .52, save: 9,   cov: .05 },
+    quality:   { c: "#38BDF8", dur: .18, save: 2.5, cov: .08 }
+  };
+
+  var JAVA = ["payments-service", "loan-origination", "fx-rates", "core-ledger", "statements-batch"];
+  var TPL = [
+    { ty: "upgrade", java: 1, repos: JAVA, en: ["Upgrade Java 8 → 17", "Upgrading Java 8 to 17 in {r}"], ar: ["ترقية Java 8 إلى 17", "ترقية Java 8 إلى 17 في {r}"] },
+    { ty: "upgrade", repos: ["fx-rates", "payments-service", "kyc-service"], en: ["Upgrade Spring Boot 2.7 → 3.2", "Upgrading Spring Boot 2.7 to 3.2 in {r}"], ar: ["ترقية Spring Boot 2.7 إلى 3.2", "ترقية Spring Boot 2.7 إلى 3.2 في {r}"] },
+    { ty: "upgrade", repos: ["mobile-bff", "notifications"], en: ["Upgrade Node 16 → 20", "Upgrading Node 16 to 20 in {r}"], ar: ["ترقية Node 16 إلى 20", "ترقية Node 16 إلى 20 في {r}"] },
+    { ty: "upgrade", repos: ["statements-batch", "loan-origination", "accounts-api"], en: ["Patch vulnerable Jackson versions", "Patching vulnerable Jackson versions in {r}"], ar: ["ترقيع إصدارات Jackson المعرّضة للثغرات", "ترقيع إصدارات Jackson المعرّضة للثغرات في {r}"] },
+    { ty: "tests", repos: ["card-limits-api"], en: ["Add tests to card-limits API", "Adding tests to card-limits API"], ar: ["إضافة اختبارات لواجهة card-limits", "إضافة اختبارات لواجهة card-limits"] },
+    { ty: "tests", repos: ["accounts-api"], en: ["Unit tests for the IBAN validator", "Writing unit tests for the IBAN validator in {r}"], ar: ["اختبارات وحدة لمدقّق IBAN", "كتابة اختبارات وحدة لمدقّق IBAN في {r}"] },
+    { ty: "tests", repos: ["remittance-gateway", "fx-rates", "kyc-service", "notifications", "loan-origination", "mobile-bff"], en: ["Raise test coverage", "Raising test coverage in {r}"], ar: ["رفع تغطية الاختبارات", "رفع تغطية الاختبارات في {r}"] },
+    { ty: "tests", repos: ["open-banking-api"], en: ["Contract tests for open-banking API", "Adding contract tests to the open-banking API"], ar: ["اختبارات عقود لواجهة open-banking", "إضافة اختبارات عقود لواجهة open-banking"] },
+    { ty: "tests", repos: ["core-ledger"], en: ["Tests for end-of-day posting", "Adding tests for end-of-day posting in {r}"], ar: ["اختبارات لترحيل نهاية اليوم", "إضافة اختبارات لترحيل نهاية اليوم في {r}"] },
+    { ty: "bugs", repos: ["mobile-banking"], en: ["Fix Arabic RTL bug on transfers screen", "Fixing Arabic RTL bug in mobile banking"], ar: ["إصلاح خلل اتجاه العربية في شاشة التحويلات", "إصلاح خلل اتجاه العربية في تطبيق الجوال"] },
+    { ty: "bugs", repos: ["statements-batch"], en: ["Fix fils rounding in AED statements", "Fixing fils rounding in AED statements"], ar: ["إصلاح تقريب الفلوس في كشوف الدرهم", "إصلاح تقريب الفلوس في كشوف الحساب بالدرهم"] },
+    { ty: "bugs", repos: ["loan-origination"], en: ["Fix Hijri date in repayment schedule", "Fixing the Hijri date in the loan repayment schedule"], ar: ["إصلاح التاريخ الهجري في جدول السداد", "إصلاح التاريخ الهجري في جدول سداد القرض"] },
+    { ty: "bugs", repos: ["notifications"], en: ["Fix duplicate SMS for standing orders", "Fixing duplicate SMS alerts for standing orders"], ar: ["إصلاح تكرار رسائل SMS للأوامر الدائمة", "إصلاح تكرار تنبيهات SMS للأوامر الدائمة"] },
+    { ty: "bugs", repos: ["kyc-service"], en: ["Fix national ID expiry check", "Fixing the national ID expiry check in {r}"], ar: ["إصلاح التحقق من انتهاء الهوية الوطنية", "إصلاح التحقق من انتهاء الهوية الوطنية في {r}"] },
+    { ty: "migration", repos: ["kyc-service", "payments-service"], en: ["Move secrets into the vault", "Moving secrets into the vault in {r}"], ar: ["نقل الأسرار إلى الخزنة", "نقل الأسرار إلى الخزنة في {r}"] },
+    { ty: "migration", repos: ["payments-service", "statements-batch"], en: ["Migrate cron jobs to Kubernetes", "Migrating cron jobs to Kubernetes CronJobs in {r}"], ar: ["ترحيل المهام المجدولة إلى Kubernetes", "ترحيل المهام المجدولة إلى Kubernetes في {r}"] },
+    { ty: "migration", repos: ["fx-rates", "remittance-gateway"], en: ["Replace RestTemplate with WebClient", "Replacing RestTemplate with WebClient in {r}"], ar: ["استبدال RestTemplate بـ WebClient", "استبدال RestTemplate بـ WebClient في {r}"] },
+    { ty: "migration", repos: ["reporting"], en: ["Port stored procedures to Postgres", "Porting stored procedures to Postgres in {r}"], ar: ["نقل الإجراءات المخزّنة إلى Postgres", "نقل الإجراءات المخزّنة إلى Postgres في {r}"] },
+    { ty: "quality", repos: ["core-ledger", "payments-service"], en: ["Fix critical static-analysis findings", "Fixing critical static-analysis findings in {r}"], ar: ["إصلاح ملاحظات التحليل الثابت الحرجة", "إصلاح ملاحظات التحليل الثابت الحرجة في {r}"] },
+    { ty: "quality", repos: ["accounts-api", "card-limits-api"], en: ["Add OpenAPI docs", "Documenting {r} with OpenAPI"], ar: ["إضافة توثيق OpenAPI", "توثيق {r} بصيغة OpenAPI"] },
+    { ty: "quality", repos: ["mobile-banking", "mobile-bff"], en: ["Remove dead feature flags", "Removing dead feature flags in {r}"], ar: ["إزالة مفاتيح الميزات غير المستخدمة", "إزالة مفاتيح الميزات غير المستخدمة في {r}"] }
+  ];
+
+  var AGENTS = [
+    { en: "Saqr",   ar: "صقر",   types: ["upgrade", "migration"], act: .03 },
+    { en: "Maha",   ar: "مها",   types: ["tests", "quality"],     act: .05 },
+    { en: "Najm",   ar: "نجم",   types: ["bugs", "tests"],        act: 1.02 },
+    { en: "Sidra",  ar: "سدرة",  types: ["upgrade", "tests"],     act: 1.05 },
+    { en: "Ghaf",   ar: "غاف",   types: ["migration", "quality"], act: 2.02 },
+    { en: "Lulu",   ar: "لؤلؤ",  types: ["bugs", "tests"],        act: 2.04 },
+    { en: "Reem",   ar: "ريم",   types: ["tests", "bugs"],        act: 2.07 },
+    { en: "Dana",   ar: "دانة",  types: ["upgrade", "quality"],   act: 3.02 },
+    { en: "Marjan", ar: "مرجان", types: ["migration", "upgrade"], act: 3.04 },
+    { en: "Sahil",  ar: "ساحل",  types: ["tests", "bugs"],        act: 3.06 }
+  ];
+  var HUMANS = [
+    { en: "Fatima (Platform)", ar: "فاطمة (المنصّة)" }, { en: "Omar (Finance IT)", ar: "عمر (تقنية المالية)" },
+    { en: "Khalid (Architecture)", ar: "خالد (البنية التقنية)" }, { en: "Noura (Mobile)", ar: "نورة (الجوال)" }, { en: "Aisha (Risk)", ar: "عائشة (المخاطر)" }
+  ];
+  var BLOCKS = [
+    { en: "staging database credentials", ar: "بيانات دخول قاعدة بيانات بيئة الاختبار", who: 0, access: 1 },
+    { en: "confirm the fils rounding rule with Finance", ar: "تأكيد قاعدة تقريب الفلوس مع المالية", who: 1 },
+    { en: "approve a breaking change to a public API", ar: "الموافقة على تغيير جذري في واجهة عامة", who: 2 },
+    { en: "access to the private package registry", ar: "صلاحية الوصول إلى سجل الحزم الخاص", who: 0, access: 1 },
+    { en: "Arabic wording for a new error message", ar: "الصياغة العربية لرسالة خطأ جديدة", who: 3 },
+    { en: "which test data is safe to use (no customer data)", ar: "بيانات الاختبار الآمنة للاستخدام (دون بيانات عملاء)", who: 4, access: 1 }
+  ];
+  var REPOS_SETUP = ["payments-service", "core-ledger", "mobile-banking", "card-limits-api", "kyc-service", "fx-rates", "accounts-api", "loan-origination", "remittance-gateway", "notifications"];
+
+  /* ---------- deterministic simulation ---------- */
+  var seed = 20261210;
+  function R() { seed = seed + 0x6D2B79F5 | 0; var x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }
+  function rr(a, b) { return a + (b - a) * R(); }
+  function inWork(t) { return (t % 1) < WORK_END; }
+  function nextWork(t) { return inWork(t) ? t : Math.floor(t) + 1; }
+
+  var combos = {}, comboIdx = {};
+  TPL.forEach(function (tp, i) {
+    (combos[tp.ty] = combos[tp.ty] || []);
+    tp.repos.forEach(function (r) { combos[tp.ty].push({ tpl: i, repo: r }); });
+  });
+  Object.keys(combos).forEach(function (k) {
+    var a = combos[k];
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    comboIdx[k] = 0;
+  });
+
+  var TICKETS = [], busy = {};
+  function nextCombo(ty, t) {
+    var list = combos[ty];
+    for (var n = 0; n < list.length; n++) {
+      var cb = list[comboIdx[ty]++ % list.length];
+      if (!(busy[cb.tpl + cb.repo] > t)) return cb;
+    }
+    return list[comboIdx[ty]++ % list.length];
+  }
+  var LAST_START = 13.3;
+  for (var step = 0; step < 4000; step++) {
+    var ai = -1, tmin = Infinity;
+    AGENTS.forEach(function (a, i) {
+      if (!a.tasks) {
+        var sd = a.act < 1 ? rr(.36, .44) : rr(.12, .18);
+        a.tasks = [{ setup: true, start: a.act, end: a.act + sd, repo: REPOS_SETUP[i] }];
+        a.cur = a.act + sd;
+      }
+      if (a.cur < LAST_START && a.cur < tmin) { tmin = a.cur; ai = i; }
+    });
+    if (ai < 0) break;
+    (function (a, ai, t) {
+      var ty = a.types[R() < .62 ? 0 : 1];
+      var cb = nextCombo(ty, t);
+      var day = Math.floor(t), ramp = 1.35 * (day < 2 ? 2 : day < 4 ? 1.45 : day < 7 ? 1.1 : day < 10 ? .85 : .72);
+      var dur = TYPES[ty].dur * ramp * rr(.7, 1.3);
+      var k = { ty: ty, tpl: cb.tpl, repo: cb.repo, agent: ai, start: t, dur: dur };
+      if (R() < (day < 3 ? .32 : day < 8 ? .15 : .09)) {
+        k.b0 = t + dur * rr(.25, .6);
+        k.b1 = k.b0 + (inWork(k.b0) ? rr(.03, .09) : nextWork(k.b0) - k.b0 + rr(.02, .06));
+        k.block = Math.floor(R() * BLOCKS.length);
+      }
+      k.pr = t + dur + (k.b0 ? k.b1 - k.b0 : 0);
+      k.rs = nextWork(k.pr + rr(.01, .05)) + rr(.005, .07);
+      if (!inWork(k.rs)) k.rs = nextWork(k.rs) + rr(.005, .03);
+      k.mg = k.rs + rr(.012, .04) * (day < 4 ? 1.5 : 1);
+      k.save = TYPES[ty].save * rr(.75, 1.25);
+      k.cov = TYPES[ty].cov * rr(.6, 1.4);
+      k.files = 2 + Math.floor(R() * 9);
+      k.tests = 40 + Math.floor(R() * 380);
+      busy[cb.tpl + cb.repo] = k.pr;
+      TICKETS.push(k); a.tasks.push(k);
+      a.cur = k.pr + rr(.004, .02);
+    })(AGENTS[ai], ai, AGENTS[ai].cur);
+  }
+  for (var q = 0; q < 46; q++) {
+    var qty = Object.keys(TYPES)[q % 5], qc = combos[qty][comboIdx[qty]++ % combos[qty].length];
+    TICKETS.push({ ty: qty, tpl: qc.tpl, repo: qc.repo, agent: -1, start: 100 + q, pr: 200, rs: 300, mg: 400, save: 0, cov: 0 });
+  }
+  TICKETS.sort(function (x, y) { return x.start - y.start; });
+  TICKETS.forEach(function (k, i) { k.id = "GHB-" + (1041 + i); k.n = i; });
+  var covTotal = 0;
+  TICKETS.forEach(function (k) { if (k.mg <= DAYS) covTotal += k.cov; });
+  var covScale = (COV1 - COV0) / covTotal;
+
+  /* ---------- state ---------- */
+  var params = new URLSearchParams(location.search);
+  var lang = "en";
+  try { lang = params.get("lang") || localStorage.getItem("amc-lang") || "en"; } catch (e) {}
+  if (!I18N[lang]) lang = "en";
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var T = Math.max(0, Math.min(DAYS, parseFloat(params.get("day")) - 1 || 0));
+  if (params.get("day") === "14") T = DAYS;
+  var speed = params.get("speed") === "5" ? 5 : 1;
+  var playing = params.get("play") !== "0" && !reduce && T < DAYS;
+  var dragging = false;
+
+  function $(id) { return document.getElementById(id); }
+  function t(key, vars) {
+    var s = (I18N[lang][key] != null ? I18N[lang][key] : I18N.en[key]) || key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ""; });
+    return s;
+  }
+  function L(o) { return o[lang] || o.en; }
+  var nf = {};
+  function fmt(n, d) { var key = lang + (d || 0); nf[key] = nf[key] || new Intl.NumberFormat(lang === "ar" ? "ar-AE-u-nu-latn" : "en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); return nf[key].format(n); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ---------- build static DOM ---------- */
+  var COLS = [
+    { id: "backlog", c: "#6F8196" }, { id: "working", c: "#3BE0D0" }, { id: "pr", c: "#5B8CFF" },
+    { id: "review", c: "#FFB547" }, { id: "merged", c: "#3DDC97" }
+  ];
+  var colEls = {};
+  COLS.forEach(function (c) {
+    var el = document.createElement("div");
+    el.className = "col" + (c.id === "working" ? " w" : "");
+    el.innerHTML = '<div class="ch" style="--c:' + c.c + '"><i></i><b data-i18n="c_' + c.id + '"></b><span class="n">0</span></div><div class="cards"></div><div class="more"></div>';
+    $("board").appendChild(el);
+    colEls[c.id] = { root: el, n: el.querySelector(".n"), cards: el.querySelector(".cards"), more: el.querySelector(".more") };
+  });
+
+  var agentEls = AGENTS.map(function (a, i) {
+    var el = document.createElement("article");
+    el.className = "agent standby";
+    el.innerHTML = '<div class="h"><span class="av">' + esc(a.en.charAt(0)) + '</span><div style="min-width:0"><div class="nm"></div><div class="sp"></div></div><span class="st"></span></div>' +
+      '<div class="l1"></div><div class="l2"></div><div class="prog"><i></i></div>';
+    $("agents").appendChild(el);
+    return { root: el, av: el.querySelector(".av"), nm: el.querySelector(".nm"), sp: el.querySelector(".sp"), st: el.querySelector(".st"), l1: el.querySelector(".l1"), l2: el.querySelector(".l2"), bar: el.querySelector(".prog i"), cls: "", s1: "", s2: "" };
+  });
+
+  var ticks = "";
+  for (var d = 1; d <= DAYS; d++) ticks += "<span>" + d + "</span>";
+  $("ticks").innerHTML = ticks;
+
+  /* ---------- simulation queries ---------- */
+  function colOf(k, x) { return x < k.start ? "backlog" : x < k.pr ? "working" : x < k.rs ? "pr" : x < k.mg ? "review" : "merged"; }
+  function isBlocked(k, x) { return k.b0 != null && x >= k.b0 && x < k.b1; }
+  var mqSmall = window.matchMedia("(max-width:900px)");
+  function limits() { return mqSmall.matches ? { backlog: 2, working: 4, pr: 2, review: 2, merged: 2 } : { backlog: 5, working: 6, pr: 5, review: 5, merged: 5 }; }
+
+  function stats(x) {
+    var s = { merged: 0, open: 0, hrs: 0, cov: COV0, ttpSum: 0, ttpN: 0, ttpAll: 0, ttpAllN: 0 };
+    for (var i = 0; i < TICKETS.length; i++) {
+      var k = TICKETS[i];
+      if (k.mg <= x) { s.merged++; s.hrs += k.save; s.cov += k.cov * covScale; }
+      else if (k.pr <= x) s.open++;
+      if (k.pr <= x) {
+        var h = (k.pr - k.start) * 24;
+        s.ttpAll += h; s.ttpAllN++;
+        if (k.pr >= x - 2) { s.ttpSum += h; s.ttpN++; }
+      }
+    }
+    s.ttp = s.ttpN ? s.ttpSum / s.ttpN : s.ttpAllN ? s.ttpAll / s.ttpAllN : null;
+    return s;
+  }
+
+  function agentState(a, x) {
+    if (x < a.act) return { st: "standby" };
+    var tasks = a.tasks, last = null;
+    for (var i = 0; i < tasks.length; i++) {
+      var k = tasks[i];
+      if (k.setup) { if (x < k.end) return { st: "setup", k: k, p: (x - k.start) / (k.end - k.start) }; last = k; continue; }
+      if (x < k.start) break;
+      if (x < k.pr) {
+        if (isBlocked(k, x)) return { st: "blocked", k: k, p: (k.b0 - k.start) / k.dur };
+        var spent = x - k.start - (k.b0 != null && x >= k.b1 ? k.b1 - k.b0 : 0);
+        return { st: k.b0 != null && x >= k.b1 && x < k.b1 + .035 ? "resumed" : "working", k: k, p: Math.min(1, spent / k.dur) };
+      }
+      last = k;
+    }
+    return { st: x > LAST_START ? "done" : "idle" };
+  }
+
+  /* ---------- rendering ---------- */
+  var cardEls = {}, boardSig = "", lastBoardT = -1;
+
+  function cardHTML(k) {
+    var tp = TPL[k.tpl];
+    return '<div class="r1"><span class="tid">' + k.id + '</span><span class="chip">' + esc(t("t_" + k.ty)) + '</span><span class="bt">● ' + esc(t("blockedTag")) + '</span></div>' +
+      '<div class="tt">' + esc(L(tp)[0]) + '</div>' +
+      '<div class="r3"><span class="repo" dir="ltr">' + esc(k.repo) + '</span><span class="who">' + (k.agent >= 0 ? esc(L(AGENTS[k.agent])) : "") + '</span></div>';
+  }
+  function makeCard(k) {
+    var el = document.createElement("div");
+    el.className = "card"; el.style.setProperty("--tc", TYPES[k.ty].c);
+    el.innerHTML = cardHTML(k);
+    cardEls[k.id] = el;
+    return el;
+  }
+
+  function renderBoard(x, force) {
+    var lim = limits(), lists = { backlog: [], working: [], pr: [], review: [], merged: [] };
+    for (var i = 0; i < TICKETS.length; i++) { var k = TICKETS[i]; lists[colOf(k, x)].push(k); }
+    lists.pr.sort(function (a, b) { return a.pr - b.pr; });
+    lists.review.sort(function (a, b) { return a.rs - b.rs; });
+    lists.merged.sort(function (a, b) { return b.mg - a.mg; });
+    var vis = {}, sig = [];
+    COLS.forEach(function (c) { vis[c.id] = lists[c.id].slice(0, lim[c.id]); sig.push(vis[c.id].map(function (k) { return k.n; }).join(",")); });
+    COLS.forEach(function (c) {
+      var ce = colEls[c.id], n = lists[c.id].length, extra = n - vis[c.id].length;
+      ce.n.textContent = fmt(n);
+      ce.more.textContent = extra > 0 ? t("more", { n: fmt(extra) }) : "";
+    });
+    vis.working.forEach(function (k) { if (cardEls[k.id]) cardEls[k.id].classList.toggle("blocked", isBlocked(k, x)); });
+    sig = sig.join("|");
+    if (sig === boardSig && !force) return;
+    var animate = !reduce && !force && Math.abs(x - lastBoardT) < .25 && boardSig !== "";
+    boardSig = sig; lastBoardT = x;
+
+    var first = {};
+    if (animate) for (var id in cardEls) first[id] = cardEls[id].getBoundingClientRect();
+    var keep = {};
+    COLS.forEach(function (c) { vis[c.id].forEach(function (k) { keep[k.id] = 1; }); });
+    for (var id2 in cardEls) if (!keep[id2]) { cardEls[id2].remove(); delete cardEls[id2]; }
+    COLS.forEach(function (c) {
+      var box = colEls[c.id].cards;
+      vis[c.id].forEach(function (k, idx) {
+        var el = cardEls[k.id] || makeCard(k);
+        if (force) el.innerHTML = cardHTML(k);
+        el.classList.toggle("blocked", c.id === "working" && isBlocked(k, x));
+        el.classList.toggle("merged", c.id === "merged");
+        if (box.children[idx] !== el) box.insertBefore(el, box.children[idx] || null);
+      });
+    });
+    if (!animate) return;
+    COLS.forEach(function (c) {
+      vis[c.id].forEach(function (k) {
+        var el = cardEls[k.id], f = first[k.id];
+        if (!el.animate) return;
+        if (!f) { el.animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" }); return; }
+        var l = el.getBoundingClientRect(), dx = f.left - l.left, dy = f.top - l.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+        var far = Math.abs(dx) > 40 || Math.abs(dy) > 120;
+        el.style.zIndex = far ? 5 : "";
+        var anim = el.animate([
+          { transform: "translate(" + dx + "px," + dy + "px)" + (far ? " scale(1.04)" : ""), boxShadow: far ? "0 18px 40px -12px rgba(59,224,208,.55)" : "none" },
+          { transform: "none", boxShadow: "none" }
+        ], { duration: far ? 750 : 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+        anim.onfinish = function () { el.style.zIndex = ""; };
+      });
+    });
+  }
+
+  function setText(el, s, key) {
+    if (el[key] === s) return false;
+    el[key] = s; el.textContent = s;
+    return true;
+  }
+  function flash(el) { if (reduce) return; el.classList.remove("fx"); void el.offsetWidth; el.classList.add("fx"); }
+
+  function renderAgents(x) {
+    var w = 0, b = 0, idle = 0;
+    AGENTS.forEach(function (a, i) {
+      var s = agentState(a, x), e = agentEls[i], l1, l2, p = 0;
+      var cls = s.st;
+      if (s.st === "working" || s.st === "resumed") w++; else if (s.st === "blocked") b++; else if (s.st === "idle" || s.st === "done" || s.st === "standby") idle++; else w++;
+      if (s.st === "standby") { l1 = t("standbyT"); l2 = t("standby", { d: Math.floor(a.act) + 1 }); }
+      else if (s.st === "idle") { l1 = t("idleT"); l2 = t("idle"); }
+      else if (s.st === "done") { l1 = t("doneT"); l2 = t("done"); p = 1; }
+      else if (s.st === "setup") {
+        var stp = Math.min(3, Math.floor(s.p * 4));
+        l1 = t("su0") + " · " + s.k.repo; l2 = t(["su1", "su4", "su2", "su3"][stp], { r: s.k.repo }); p = s.p;
+      } else {
+        var k = s.k, tp = TPL[k.tpl];
+        l1 = L(tp)[1].replace("{r}", k.repo); p = s.p;
+        if (s.st === "blocked") l2 = t("blocked") + ": " + L(BLOCKS[k.block]);
+        else if (s.st === "resumed") l2 = t("resumed", { who: L(HUMANS[BLOCKS[k.block].who]) });
+        else if (s.p < .2) l2 = t("st1");
+        else if (s.p < .55) l2 = t("st2", { n: k.files });
+        else if (s.p < .88) { var tot = k.tests, pass = Math.min(tot, Math.round(tot * (.55 + (s.p - .55) / .33 * .45))); l2 = t("st3", { a: fmt(pass), b: fmt(tot) }); }
+        else l2 = t("st4");
+      }
+      if (e.cls !== cls) { e.root.className = "agent " + cls; e.cls = cls; e.st.textContent = t("s_" + cls); }
+      if (setText(e.l1, l1, "s1")) flash(e.l1);
+      var k2 = l2.replace(/[\d,]+/g, "#");
+      if (setText(e.l2, l2, "s2") && e.k2 !== k2) { e.k2 = k2; flash(e.l2); }
+      e.bar.style.width = Math.round(p * 100) + "%";
+    });
+    $("agentsSub").textContent = t("agentsSub", { w: w, b: b, i: idle });
+  }
+
+  var shown = { prs: 0, hrs: 0, cov: COV0, ttp: null }, firstFrame = true;
+  function renderKpis(x, dt) {
+    var s = stats(x);
+    var a = firstFrame || reduce || dragging ? 1 : 1 - Math.exp(-dt * 5);
+    shown.prs += (s.merged - shown.prs) * a; shown.hrs += (s.hrs - shown.hrs) * a; shown.cov += (s.cov - shown.cov) * a;
+    if (s.ttp == null) shown.ttp = null; else shown.ttp = shown.ttp == null ? s.ttp : shown.ttp + (s.ttp - shown.ttp) * a;
+    $("kPrs").textContent = fmt(Math.round(shown.prs));
+    $("kHrs").textContent = fmt(Math.round(shown.hrs));
+    $("kCov").textContent = fmt(shown.cov, 1);
+    $("kTtp").textContent = shown.ttp == null ? "–" : fmt(shown.ttp, 1);
+    $("kPrsS").textContent = t("k1s", { n: fmt(s.open) });
+    $("kHrsS").textContent = t("k2s", { n: fmt(shown.hrs / 40, 1) });
+    $("kCovS").textContent = t("k3s", { n: fmt(COV0, 1) });
+    firstFrame = false;
+  }
+
+  function phaseOf(x) { return x < 1 ? 0 : x < 4 ? 1 : x < 11 ? 2 : 3; }
+  function renderClock(x) {
+    var day = Math.min(DAYS, Math.floor(x) + 1), mins = Math.floor(((x - Math.floor(x)) * 24 + 8) * 60) % 1440;
+    var hh = ("0" + Math.floor(mins / 60)).slice(-2), mm = ("0" + Math.floor(mins % 60 / 10) * 10).slice(-2);
+    var label = x >= DAYS ? t("endT") : t("time", { d: day, hh: hh, mm: mm });
+    $("clockD").textContent = label;
+    var ph = phaseOf(Math.min(x, 13.99));
+    $("clockP").textContent = x >= DAYS ? t("ended") : t("pl" + (ph + 1));
+    var phs = $("phases").children;
+    for (var i = 0; i < phs.length; i++) phs[i].className = i === ph ? "on" : "";
+    var sl = $("slider");
+    if (!dragging) sl.value = x.toFixed(2);
+    sl.style.setProperty("--p", (x / DAYS * 100) + "%");
+    sl.setAttribute("aria-valuetext", label);
+    $("lockBar").style.width = (x / DAYS * 100) + "%";
+  }
+
+  function renderSummary() {
+    var M = TICKETS.filter(function (k) { return k.mg <= DAYS; });
+    var repos = {}, by = {}, hrs = 0, java = 0, upg = 0, rev = 0, w1 = [0, 0], w2 = [0, 0], blocks = 0, access = 0;
+    M.forEach(function (k) {
+      repos[k.repo] = 1; by[k.ty] = (by[k.ty] || 0) + 1; hrs += k.save; rev += (k.mg - k.rs) * 1440;
+      if (k.ty === "upgrade") { upg++; if (TPL[k.tpl].java) java++; }
+      var h = (k.pr - k.start) * 24; if (k.pr < 7) { w1[0] += h; w1[1]++; } else { w2[0] += h; w2[1]++; }
+    });
+    TICKETS.forEach(function (k) { if (k.b0 != null && k.b1 <= DAYS) { blocks++; if (BLOCKS[k.block].access) access++; } });
+    var mix = ["tests", "bugs", "upgrade", "migration", "quality"].map(function (ty) { return fmt(by[ty] || 0) + " " + t("t_" + ty); }).join(" · ");
+    var li = function (k, v) { return "<li>" + t(k, v) + "</li>"; };
+    $("sumD").innerHTML = li("d1", { m: fmt(M.length), r: fmt(Object.keys(repos).length) }) + li("d2", { a: fmt(COV0, 1), b: fmt(COV1, 1) }) +
+      li("d3", { j: fmt(java), u: fmt(upg) }) + li("d4", { h: fmt(Math.round(hrs)) }) +
+      li("d5", { a: fmt(w1[0] / w1[1], 1), b: fmt(w2[0] / w2[1], 1) }) + li("d6", { mix: esc(mix) });
+    $("sumH").innerHTML = li("h1", { m: fmt(M.length) }) + li("h2", { a: fmt(Math.round(rev / M.length)) }) + li("h3", { b: fmt(blocks) }) + li("h4") + li("h5");
+    var lastWeek = M.filter(function (k) { return k.mg > 7; }).length;
+    $("sumN").innerHTML = li("n1") + li("n2") + li("n3", { a: fmt(access), b: fmt(blocks) }) +
+      li("n4", { p: fmt(Math.round(lastWeek * 2 / 10) * 10), c: fmt(80) }) + li("n5");
+  }
+
+  function renderPlayState() {
+    $("icoPlay").style.display = playing ? "none" : "";
+    $("icoPause").style.display = playing ? "" : "none";
+    $("playBtn").setAttribute("aria-label", t(playing ? "pause" : "play"));
+    var live = $("live");
+    live.classList.toggle("on", playing);
+    $("liveTxt").textContent = T >= DAYS ? t("ended") : t(playing ? "live" : "paused");
+    document.querySelectorAll("#speedSeg button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-s") === speed)); });
+    $("summary").classList.toggle("open", T >= DAYS);
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    var lb = $("langBtn");
+    lb.textContent = t("langBtn"); lb.lang = lang === "ar" ? "en" : "ar"; lb.setAttribute("aria-label", t("langAria"));
+    $("speedSeg").setAttribute("aria-label", t("speedAria"));
+    $("slider").setAttribute("aria-label", t("sliderAria"));
+    $("kpis").setAttribute("aria-label", t("k1") + " · " + t("k2") + " · " + t("k3") + " · " + t("k4"));
+    document.title = t("brand") + " · " + t("sim") + " · " + (lang === "ar" ? "سيد سرفراز أحمد" : "Syed Sarfaraz Ahmed");
+    AGENTS.forEach(function (a, i) {
+      var e = agentEls[i];
+      e.nm.textContent = (lang === "ar" ? "الوكيل " : "Agent ") + L(a);
+      e.av.textContent = L(a).charAt(0);
+      e.sp.textContent = a.types.map(function (ty) { return t("t_" + ty); }).join(" · ");
+      e.cls = ""; e.s1 = ""; e.s2 = "";
+    });
+    renderSummary();
+    renderBoard(T, true);
+    renderAgents(T); renderClock(T); renderPlayState();
+  }
+
+  /* ---------- loop & controls ---------- */
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (playing && !dragging) {
+      T += dt * speed / SEC_PER_DAY;
+      if (T >= DAYS) { T = DAYS; playing = false; renderPlayState(); }
+    }
+    renderClock(T); renderKpis(T, dt); renderBoard(T); renderAgents(T);
+    requestAnimationFrame(frame);
+  }
+
+  $("playBtn").addEventListener("click", function () {
+    if (!playing && T >= DAYS) { T = 0; firstFrame = true; boardSig = ""; }
+    playing = !playing; renderPlayState();
+  });
+  $("speedSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    speed = +b.getAttribute("data-s"); renderPlayState();
+  });
+  var sl = $("slider");
+  sl.addEventListener("input", function () { dragging = true; T = parseFloat(sl.value); renderPlayState(); });
+  sl.addEventListener("change", function () { dragging = false; });
+  sl.addEventListener("pointerup", function () { dragging = false; });
+  sl.addEventListener("keyup", function () { dragging = false; });
+  $("skipBtn").addEventListener("click", function () { T = DAYS; playing = false; renderPlayState(); });
+  $("langBtn").addEventListener("click", function () {
+    lang = lang === "ar" ? "en" : "ar";
+    try { localStorage.setItem("amc-lang", lang); } catch (e) {}
+    applyLang();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" && !/INPUT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("playBtn").click(); }
+  });
+  mqSmall.addEventListener ? mqSmall.addEventListener("change", function () { renderBoard(T, true); }) : mqSmall.addListener(function () { renderBoard(T, true); });
+
+  applyLang();
+  requestAnimationFrame(frame);
+  window.__amc = { tickets: TICKETS, stats: stats };
+})();
+</script>
+</body>
+</html>
