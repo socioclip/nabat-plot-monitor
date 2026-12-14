@@ -82,11 +82,12 @@ function groqProvider() {
   return { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key, model: GROQ_MODEL, label: GROQ_MODEL + ' via Groq', extra: {} };
 }
 
-async function runWith(pv, brief, log, deadline) {
+async function runWith(pv, text, log, deadline) {
+  const brief = Object.assign(parseBrief(text), { text });
   const s = rpcSession();
   s.send('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'safar-travel-agent', version: '1.0.0' } });
   s.send('tools/list');
-  const messages = [{ role: 'system', content: systemPrompt() }, { role: 'user', content: brief }];
+  const messages = [{ role: 'system', content: systemPrompt() }, { role: 'user', content: text }];
   let nudges = 0;
   for (let i = 0; i < MAX_STEPS + 8; i++) {
     const left = deadline - Date.now();
@@ -110,7 +111,8 @@ async function runWith(pv, brief, log, deadline) {
       const answer = clean(String(m.content || '').replace(/<\/?answer>/gi, ''));
       const searches = s.steps.filter(x => x.tool === 'search_hotels' && x.response.result && x.response.result.structuredContent);
       const lastEmpty = searches.length && !searches[searches.length - 1].response.result.structuredContent.results.length;
-      const done = used('check_availability') || used('hold_booking') || (lastEmpty && searches.length >= 2);
+      const wantHold = brief.hold && brief.guest;
+      const done = (wantHold ? used('hold_booking') : (used('check_availability') || used('hold_booking'))) || (lastEmpty && searches.length >= 2);
       // Some models (K2) announce the next step in one turn and only call it in the next: nudge them on.
       if (!done && nudges < 8) {
         nudges++; if (answer) s.note('agent', answer); log.push(pv.name + ' nudge');
