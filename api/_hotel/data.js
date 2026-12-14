@@ -57,9 +57,25 @@ const HOTELS = [
     { code: 'STD', name: 'Heritage Double', board: 'Breakfast', base: 290, refundable: true, cancelDays: 1 } ] },
   { id: 'NZ-JED-403', name: 'Obhur Marina Resort', city: 'Jeddah', area: 'Obhur', stars: 5, score: 8.9, amenities: ['private beach', 'marina', 'spa'], rooms: [
     { code: 'DLX', name: 'Deluxe Lagoon', board: 'Breakfast', base: 990, refundable: true, cancelDays: 5 },
-    { code: 'DLX-NR', name: 'Deluxe Lagoon (non-refundable)', board: 'Breakfast', base: 870, refundable: false } ] }
+    { code: 'DLX-NR', name: 'Deluxe Lagoon (non-refundable)', board: 'Breakfast', base: 870, refundable: false } ] },
+  // Makkah
+  { id: 'NZ-MKK-501', name: 'Ajyad Haram View Hotel', city: 'Makkah', area: 'Ajyad', stars: 5, score: 9.0, amenities: ['Haram view rooms', '3-minute walk to the Haram', 'prayer room', 'free wifi'], rooms: [
+    { code: 'DLX', name: 'Deluxe Double, city view', board: 'Breakfast', base: 980, refundable: true, cancelDays: 5 },
+    { code: 'HV', name: 'Haram View Double', board: 'Breakfast', base: 1620, refundable: true, cancelDays: 7 },
+    { code: 'QUAD', name: 'Quad Room', board: 'Breakfast', base: 1380, refundable: true, cancelDays: 7 } ] },
+  { id: 'NZ-MKK-502', name: 'Ibrahim Khalil Towers', city: 'Makkah', area: 'Ibrahim Al Khalil', stars: 4, score: 8.5, amenities: ['8-minute walk to the Haram', 'family rooms', 'free wifi'], rooms: [
+    { code: 'STD', name: 'Standard Double', board: 'Room only', base: 520, refundable: true, cancelDays: 3 },
+    { code: 'STD-NR', name: 'Standard Double (non-refundable)', board: 'Room only', base: 455, refundable: false },
+    { code: 'QUAD', name: 'Quad Room', board: 'Breakfast', base: 790, refundable: true, cancelDays: 3 } ] },
+  { id: 'NZ-MKK-503', name: 'Jabal Omar Pilgrim Suites', city: 'Makkah', area: 'Jabal Omar', stars: 5, score: 9.2, amenities: ['5-minute walk to the Haram', 'suites with kitchenette', 'concierge'], rooms: [
+    { code: '1BR', name: 'One-Bedroom Suite', board: 'Breakfast', base: 1450, refundable: true, cancelDays: 7 } ] },
+  { id: 'NZ-MKK-504', name: 'Aziziyah Garden Hotel', city: 'Makkah', area: 'Aziziyah', stars: 3, score: 8.1, amenities: ['free Haram shuttle', 'family rooms', 'parking'], rooms: [
+    { code: 'STD', name: 'Standard Twin', board: 'Breakfast', base: 290, refundable: true, cancelDays: 2 },
+    { code: 'QUAD', name: 'Quad Room', board: 'Breakfast', base: 430, refundable: true, cancelDays: 2 } ] }
 ];
 
 const CITIES = [...new Set(HOTELS.map(h => h.city))];
+// Other spellings people use for a city.
+const CITY_ALIASES = { mecca: 'Makkah', makka: 'Makkah', 'makkah al mukarramah': 'Makkah', jedda: 'Jeddah', jiddah: 'Jeddah', 'ar riyadh': 'Riyadh', 'abudhabi': 'Abu Dhabi' };
 
-module.exports = { HOTELS, CITIES, SUPPLIER: 'Nuzul Beds', CURRENCY: 'AED' };
+module.exports = { HOTELS, CITIES, CITY_ALIASES, SUPPLIER: 'Nuzul Beds', CURRENCY: 'AED' };

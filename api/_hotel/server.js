@@ -9,7 +9,7 @@
 // so the server needs no database. Nothing here books a real hotel.
 
 const crypto = require('crypto');
-const { HOTELS, CITIES, SUPPLIER, CURRENCY } = require('./data.js');
+const { HOTELS, CITIES, CITY_ALIASES, SUPPLIER, CURRENCY } = require('./data.js');
 
 const SECRET = process.env.HOTEL_MCP_SECRET || 'nuzul-beds-demo-secret';
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -76,7 +76,7 @@ function nightly(room, t, city) {
   return round(room.base * f);
 }
 function quote(h, room, s, adults) {
-  if (adults > (room.code === 'FAM' || room.code === 'VIL' || room.code === '1BR' ? 4 : 2)) return null;
+  if (adults > (['FAM', 'VIL', '1BR', 'QUAD'].includes(room.code) ? 4 : 2)) return null;
   let total = 0, left = 9;
   const nights = [];
   for (let t = s.a; t < s.b; t += DAY) {
@@ -175,7 +175,8 @@ function readRate(key) {
 const RUN = {
   search_hotels(a) {
     const s = stay(a.check_in, a.check_out), adults = Math.max(1, Math.min(4, +a.adults || 2));
-    const city = CITIES.find(c => c.toLowerCase() === String(a.city || '').trim().toLowerCase());
+    const want = String(a.city || '').trim().toLowerCase();
+    const city = CITIES.find(c => c.toLowerCase() === want) || CITY_ALIASES[want];
     if (!city) throw new ToolError(`City must be one of: ${CITIES.join(', ')}.`);
     const area = String(a.area || '').trim().toLowerCase();
     const out = [];

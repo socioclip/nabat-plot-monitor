@@ -8,7 +8,7 @@
 // Optional: HOTEL_GROQ_MODEL.
 
 const { handle, TOOLS, CITIES } = require('./server.js');
-const { HOTELS } = require('./data.js');
+const { HOTELS, CITY_ALIASES } = require('./data.js');
 
 const GROQ_MODEL = process.env.HOTEL_GROQ_MODEL || process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
 const BUDGET_MS = 45000, CALL_MS = 20000, MAX_STEPS = 9;
@@ -140,7 +140,7 @@ const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7,
 function parseBrief(b) {
   const t = String(b || '');
   const low = t.toLowerCase();
-  const city = CITIES.find(c => low.includes(c.toLowerCase())) || null;
+  const city = CITIES.find(c => low.includes(c.toLowerCase())) || Object.entries(CITY_ALIASES).find(([k]) => new RegExp('\\b' + k + '\\b').test(low))?.[1] || null;
   const area = city && [...new Set(HOTELS.filter(h => h.city === city).map(h => h.area))].find(a => low.includes(a.toLowerCase()));
   const now = new Date(); const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   let ci = null, co = null;
