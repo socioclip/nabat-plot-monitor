@@ -3,7 +3,7 @@
 // Every step the agent takes is a real JSON-RPC message handled by the same code that serves
 // the public endpoint /api/hotel-mcp; the page shows each request and response.
 //
-// The agent runs on Groq (GROQ_API_KEY, OpenAI-style tool calling). If no model is available or it
+// The agent runs on MBZUAI's K2 (K2_API_KEY), then Groq (GROQ_API_KEY), with OpenAI-style tool calling. If no model is available or it
 // fails, a guided agent with fixed steps runs the same MCP calls, so the demo always completes.
 // Optional: HOTEL_GROQ_MODEL.
 
@@ -11,7 +11,7 @@ const { handle, TOOLS, CITIES } = require('./server.js');
 const { HOTELS } = require('./data.js');
 
 const GROQ_MODEL = process.env.HOTEL_GROQ_MODEL || process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
-const BUDGET_MS = 40000, CALL_MS = 15000, MAX_STEPS = 9;
+const BUDGET_MS = 45000, CALL_MS = 20000, MAX_STEPS = 9;
 const DAY = 86400000;
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const n = v => Number(v).toLocaleString('en-US');
@@ -60,26 +60,46 @@ async function post(url, headers, body, ms) {
 }
 const clean = s => String(s || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<\/?think>/gi, '').replace(/\*\*/g, '').trim();
 
-async function runAI(brief, log) {
+// K2 (MBZUAI IFM, OpenAI-compatible) first, then Groq. The K2 model id is read from /models.
+let k2Model = process.env.K2_MODEL || null;
+async function k2Provider(log) {
+  const key = process.env.K2_API_KEY; if (!key) return null;
+  const base = String(process.env.K2_BASE_URL || 'https://api.ifm.ai/v1').replace(/\/+$/, '');
+  if (!k2Model) {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 3000);
+    try {
+      const r = await fetch(base + '/models', { headers: { authorization: `Bearer ${key}` }, signal: ctrl.signal });
+      const j = await r.json().catch(() => ({}));
+      const ids = (Array.isArray(j.data) ? j.data : []).map(m => m.id).filter(Boolean);
+      k2Model = ids.find(id => /k2/i.test(id) && !/nothink/i.test(id)) || ids[0] || null;
+      log.push(`k2 models ${r.status}`);
+    } catch (e) { log.push('k2 models unreachable'); } finally { clearTimeout(t); }
+  }
+  return k2Model && { name: 'K2', url: base + '/chat/completions', key, model: k2Model, label: k2Model + ' (MBZUAI K2)', extra: { chat_template_kwargs: { reasoning_effort: 'low' } } };
+}
+function groqProvider() {
   const key = process.env.GROQ_API_KEY; if (!key) return null;
+  return { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key, model: GROQ_MODEL, label: GROQ_MODEL + ' via Groq', extra: {} };
+}
+
+async function runWith(pv, brief, log, deadline) {
   const s = rpcSession();
   s.send('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'safar-travel-agent', version: '1.0.0' } });
   s.send('tools/list');
   const messages = [{ role: 'system', content: systemPrompt() }, { role: 'user', content: brief }];
-  const start = Date.now();
   for (let i = 0; i < MAX_STEPS; i++) {
-    const left = BUDGET_MS - (Date.now() - start);
-    if (left < 3000) { log.push('budget'); return null; }
-    const { status, data } = await post('https://api.groq.com/openai/v1/chat/completions', { authorization: `Bearer ${key}` },
-      { model: GROQ_MODEL, messages, tools: OPENAI_TOOLS, tool_choice: 'auto', temperature: 0.2, max_completion_tokens: 900 }, Math.min(CALL_MS, left));
-    log.push(`groq ${status}`);
+    const left = deadline - Date.now();
+    if (left < 3000) { log.push(pv.name + ' budget'); return null; }
+    const { status, data } = await post(pv.url, { authorization: `Bearer ${pv.key}` },
+      { model: pv.model, messages, tools: OPENAI_TOOLS, tool_choice: 'auto', temperature: 0.2, max_tokens: 1200, ...pv.extra }, Math.min(CALL_MS, left));
+    log.push(`${pv.name} ${status}${status !== 200 ? ' ' + JSON.stringify(data).slice(0, 160) : ''}`);
     if (status !== 200) return null;
     const m = data?.choices?.[0]?.message; if (!m) return null;
     const calls = m.tool_calls || [];
     if (!calls.length) {
-      const answer = clean(m.content);
-      if (!answer || !s.steps.some(x => x.tool === 'search_hotels')) return null;
-      return { steps: s.steps, answer, mode: 'ai', model: GROQ_MODEL + ' via Groq' };
+      const answer = clean(String(m.content || '').replace(/<\/?answer>/gi, ''));
+      if (!answer || !s.steps.some(x => x.tool === 'search_hotels')) { log.push(pv.name + ' no tool use'); return null; }
+      return { steps: s.steps, answer, mode: 'ai', model: pv.label };
     }
     s.note('agent', clean(m.content));
     messages.push({ role: 'assistant', content: m.content || '', tool_calls: calls });
@@ -89,7 +109,17 @@ async function runAI(brief, log) {
       messages.push({ role: 'tool', tool_call_id: c.id, content: (r.text || '').slice(0, 6000) });
     }
   }
-  log.push('too many steps');
+  log.push(pv.name + ' too many steps');
+  return null;
+}
+
+async function runAI(brief, log) {
+  const deadline = Date.now() + BUDGET_MS;
+  for (const get of [k2Provider, groqProvider]) {
+    const pv = await get(log); if (!pv) continue;
+    const out = await runWith(pv, brief, log, deadline).catch(e => { log.push(pv.name + ' error ' + e.message); return null; });
+    if (out) return out;
+  }
   return null;
 }
 
