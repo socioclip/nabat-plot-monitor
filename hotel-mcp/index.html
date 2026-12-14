@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hotel MCP · Syed Sarfaraz Ahmed</title>
+<meta name="description" content="A hotel supplier that AI agents can book through MCP. A travel agency's agent searches, negotiates with the supplier's pricing agent and holds a room, with no custom integration.">
+<meta property="og:title" content="Hotel MCP · Syed Sarfaraz Ahmed">
+<meta property="og:description" content="A hotel supplier that AI agents can book through MCP. A travel agency's agent searches, negotiates with the supplier's pricing agent and holds a room, with no custom integration.">
+<meta property="og:url" content="https://sarfaraz27.vercel.app/hotel-mcp">
+<link rel="canonical" href="https://sarfaraz27.vercel.app/hotel-mcp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315171B'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='15' fill='%23F6F4EF'%3ESA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Colour = who is talking: buyer agent (teal), supplier (slate), person (white). */
+:root{
+  --bg:#FFFFFF; --sunk:#F4F6F7; --line:#D8DCDE;
+  --ink:#1F2428; --muted:#5F686E; --slate:#003143; --slate-2:#0B4A60; --slate-soft:#E7EEF1;
+  --teal:#0C9AB0; --teal-dark:#0A7E90; --teal-soft:#E9F6F8; --teal-line:#BDE4EA;
+  --good:#1B8A5A; --good-soft:#E3F4EC; --bad:#C62F3A; --bad-soft:#FDECEE; --gold:#B7791F; --gold-soft:#FBF3E4;
+  --font:"Open Sans",ui-sans-serif,system-ui,sans-serif; --code:ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+h1,h2,h3{text-wrap:balance;margin:0;color:var(--slate)}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(19px,2.2vw,22px);line-height:1.25;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--slate)}
+.logo .mk{width:34px;height:34px;border-radius:9px;background:var(--slate);display:grid;place-items:center;flex:none;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em}
+.back{font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.back:hover{color:var(--ink)}
+.eyebrow{font-size:12px;color:var(--teal-dark);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.lead{color:var(--muted);margin-top:12px;font-size:16px;max-width:66ch}
+.step{margin-top:40px}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--teal);flex:none}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px;background:#fff;box-shadow:0 1px 3px rgba(0,49,67,.06)}
+.muted{color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:6px;border:1px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover:not([disabled]){background:var(--teal-dark);border-color:var(--teal-dark)}
+.btn.ghost{background:#fff;color:var(--teal-dark)}
+.btn.ghost:hover:not([disabled]){background:var(--teal-soft)}
+.btn[disabled]{background:var(--sunk);border-color:var(--line);color:var(--muted);cursor:default}
+.btn:focus-visible,.chip:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* parties */
+.parties{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin-top:26px}
+.party{border-radius:10px;padding:14px 16px;border:1px solid var(--line)}
+.party.buyer{background:var(--teal-soft);border-color:var(--teal-line)}
+.party.supplier{background:var(--slate-soft);border-color:#C9D8DE}
+.party .who{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--slate)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex:none}
+.av.b{background:var(--teal)} .av.s{background:var(--slate)}
+.party p{font-size:13.5px;color:var(--muted);margin-top:6px}
+.pipe{display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;color:var(--slate);min-width:86px}
+.pipe .line{font-family:var(--code);font-size:11px;font-weight:600;color:var(--teal-dark);background:#fff;border:1px dashed var(--teal-line);border-radius:100px;padding:4px 10px;white-space:nowrap}
+
+/* flow strip */
+.flow{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:16px 0 0;counter-reset:f}
+.flow li{font-size:12.5px;font-weight:600;color:var(--slate);background:var(--sunk);border:1px solid var(--line);border-radius:100px;padding:4px 11px 4px 8px;counter-increment:f}
+.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--slate);color:#fff;font-size:10.5px;margin-right:6px}
+.flow li.you{background:var(--gold-soft);border-color:#EBD3A6;color:var(--gold)}
+.flow li.you::before{background:var(--gold)}
+/* approval + voucher */
+.approve{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+.approve .muted{flex:1;min-width:200px}
+.voucher{border:2px solid var(--good);border-radius:12px;padding:16px 18px;background:#fff;animation:in .35s ease both}
+.voucher .by{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--good);margin-bottom:6px}
+.voucher dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:14px}
+.voucher dt{color:var(--muted)} .voucher dd{margin:0;font-weight:600;color:var(--slate)}
+.send{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.send .btn{padding:9px 16px;font-size:14px}
+.send .hint{font-size:12.5px;color:var(--muted);width:100%}
+.keynote{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid #EBD3A6;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.keynote b{color:var(--gold)}
+/* brief */
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:100px;padding:7px 13px;font:inherit;font-size:13px;color:var(--slate);cursor:pointer}
+.chip:hover{border-color:var(--teal);background:var(--teal-soft)}
+.chip.on{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* timeline */
+.tl{display:grid;gap:10px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:14px;background:var(--sunk)}
+.msg{max-width:84%;border-radius:12px;padding:10px 14px;font-size:14.5px;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg .by{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.msg.agent{justify-self:start;background:var(--teal-soft);border:1px solid var(--teal-line)}
+.msg.agent .by{color:var(--teal-dark)}
+.rpc{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;animation:in .35s ease both}
+.rpc .req,.rpc .res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 14px}
+.rpc .req{background:#fff}
+.rpc .res{background:var(--slate-soft);border-top:1px solid #D5E1E6}
+.tag{font-family:var(--code);font-size:11px;font-weight:700;border-radius:5px;padding:3px 7px;white-space:nowrap;margin-top:1px}
+.tag.out{background:var(--teal);color:#fff}
+.tag.back{background:var(--slate);color:#fff}
+.rpc .m{font-family:var(--code);font-size:13px;color:var(--slate);font-weight:600;overflow-wrap:anywhere}
+.rpc .m small{font-weight:400;color:var(--muted)}
+.rpc .sum{font-size:14px;color:var(--ink)}
+.rpc .sum b{color:var(--slate)}
+.rpc.err .res{background:var(--bad-soft)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:100px;padding:2px 9px;margin-right:6px}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.gold{background:var(--gold-soft);color:var(--gold)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+details.raw{border-top:1px solid var(--line)}
+details.raw summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:7px 14px;list-style:none}
+details.raw summary::-webkit-details-marker{display:none}
+details.raw summary::before{content:"{ } ";font-family:var(--code);color:var(--teal-dark)}
+details.raw pre{margin:0;padding:10px 14px 14px;font-family:var(--code);font-size:11.5px;line-height:1.5;background:#0F2530;color:#D7E7EE;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-word}
+.hotels{display:grid;gap:4px;margin-top:6px}
+.hotels div{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px dotted #C9D8DE;padding-bottom:3px}
+.hotels span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:var(--slate)}
+.final{border:2px solid var(--teal);border-radius:12px;padding:16px 18px;background:#fff;animation:in .35s ease both}
+.final .by{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--teal-dark);margin-bottom:4px}
+.final p{font-size:15.5px;white-space:pre-line}
+.mode{font-size:12.5px;color:var(--muted);margin-top:10px}
+.counter{display:flex;flex-wrap:wrap;gap:16px;margin-top:4px;font-size:13px;color:var(--muted)}
+.counter b{color:var(--slate);font-variant-numeric:tabular-nums}
+
+/* why */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp .card h3{margin-bottom:8px}
+.cmp ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink)}
+.cmp li{margin:4px 0}
+.cmp .old{background:var(--sunk)}
+.cmp .new{border-color:var(--teal-line);background:var(--teal-soft)}
+.next{margin-top:12px;border-left:4px solid var(--teal);padding:10px 14px;background:#fff;font-size:14.5px}
+
+/* connect */
+.url{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 12px;background:var(--sunk)}
+.url code{font-family:var(--code);font-size:13.5px;flex:1;overflow-wrap:anywhere;color:var(--slate)}
+.url .btn{padding:7px 14px;font-size:13px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:14px}
+.tool{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.tool b{display:block;font-family:var(--code);font-size:13px;color:var(--slate);margin-bottom:2px}
+.tool .ro{font-size:11px;font-weight:700;color:var(--good);margin-left:6px;font-family:var(--font)}
+pre.curl{margin:12px 0 0;font-family:var(--code);font-size:12px;background:#0F2530;color:#D7E7EE;border-radius:8px;padding:12px 14px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (max-width:720px){
+  .parties{grid-template-columns:1fr}
+  .pipe{min-height:34px}
+  .pipe .line{transform:none}
+  .cmp{grid-template-columns:1fr}
+  .msg{max-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo"><span class="mk">MCP</span>Hotel MCP</div>
+    <a class="back" href="/">← Syed Sarfaraz Ahmed</a>
+  </div>
+
+  <div class="eyebrow">Prototype · Agentic hotel distribution</div>
+  <h1>A hotel supplier that AI agents can book through MCP</h1>
+  <p class="lead">Nuvo Bedbank, a fictional B2B hotel wholesaler, puts its hotel API behind an MCP server. Safar, a travel agency's AI agent, finds a room, negotiates with the supplier's pricing agent and holds it. The traveller approves, and Safar confirms the booking. Neither side builds a custom integration.</p>
+  <ol class="flow" aria-label="Booking flow"><li>Search</li><li>Rates</li><li>Negotiate</li><li>Recheck</li><li>Hold</li><li class="you">Traveller approves</li><li>Confirm</li></ol>
+
+  <div class="parties" aria-label="Who is talking">
+    <div class="party buyer">
+      <div class="who"><span class="av b">S</span>Safar Travel · buyer agent</div>
+      <p>A travel agency's AI agent working for a traveller. It knows nothing about the supplier until it connects.</p>
+    </div>
+    <div class="pipe"><span class="line">JSON-RPC · MCP</span></div>
+    <div class="party supplier">
+      <div class="who"><span class="av s">N</span>Nuvo Bedbank · supplier</div>
+      <p>An MCP server over the hotel API, with 8 tools from search to confirmed booking, and a pricing agent that accepts, counters or declines offers.</p>
+    </div>
+  </div>
+
+  <section class="step" aria-labelledby="s1">
+    <div class="sh"><span class="n">1</span><h2 id="s1">Give the buyer agent a brief</h2></div>
+    <div class="card">
+      <div class="chips" id="chips" role="group" aria-label="Example briefs"></div>
+      <label class="muted" for="brief">Traveller's request</label>
+      <textarea id="brief" maxlength="600"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="run">Run the agents</button>
+        <span class="muted" id="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <div class="sh"><span class="n">2</span><h2 id="s2">Watch the agents talk over MCP</h2></div>
+    <div class="counter" id="counter" hidden></div>
+    <div class="tl" id="tl" style="margin-top:12px"><div class="empty">Run a brief to see each MCP request and the supplier's reply.</div></div>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <div class="sh"><span class="n">3</span><h2 id="s3">Why this matters for distribution</h2></div>
+    <div class="cmp">
+      <div class="card old">
+        <h3>Classic API connection</h3>
+        <ul>
+          <li>Partner gets credentials and reads the API docs</li>
+          <li>Maps hotel, room and board codes</li>
+          <li>Builds search, rates, recheck and book flows</li>
+          <li>Certification before going live, for every new partner</li>
+        </ul>
+      </div>
+      <div class="card new">
+        <h3>MCP connection</h3>
+        <ul>
+          <li>Partner points its agent at one URL</li>
+          <li>The agent discovers the tools and their inputs with <code>tools/list</code></li>
+          <li>Works with any MCP client: Claude, ChatGPT or an agency's own agent</li>
+          <li>Covers the full flow, from search to confirmed booking and cancellation</li>
+          <li>The supplier keeps its existing API; MCP is a thin layer on top</li>
+        </ul>
+      </div>
+    </div>
+    <p class="next"><b>What comes next:</b> suppliers run their own agents for pricing and availability, so buyer agents negotiate with supplier agents instead of only calling endpoints. The <code>request_offer</code> step above is a small version of that.</p>
+  </section>
+
+  <section class="step" aria-labelledby="s4">
+    <div class="sh"><span class="n">4</span><h2 id="s4">Connect your own agent</h2></div>
+    <div class="card">
+      <div class="keynote"><span>🔑</span><span><b>Access by key.</b> The server needs an access key, and every caller is rate-limited, to keep bots out. To try it with your own agent, <a href="https://www.linkedin.com/in/syed2017/" target="_blank" rel="noopener">message me on LinkedIn</a> or <a href="mailto:sarfarazfresh@gmail.com?subject=Hotel%20MCP%20access%20key">email me</a> for a key.</span></div>
+      <p class="muted" style="margin-bottom:10px">This is a live MCP server (Streamable HTTP). Add the URL with your key as a remote MCP server or custom connector in any MCP client, or send the key as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
+      <div class="url"><code id="mcpUrl"></code><button class="btn ghost" id="copy">Copy</button></div>
+      <div class="tools" id="tools"><div class="muted">Loading tools from the server…</div></div>
+      <pre class="curl" id="curl"></pre>
+    </div>
+  </section>
+
+  <footer>All hotels, prices, offers and bookings here are fictional. Holds and confirmations are not real reservations and nothing is charged. Built by Syed Sarfaraz Ahmed.</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = n => { const d = new Date(Date.now() + n * 864e5); return d.getUTCDate() + ' ' + d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }); };
+const aed = n => 'AED ' + Number(n).toLocaleString('en-US');
+
+const BRIEFS = [
+  { label: 'Dubai Marina, 5 nights', text: `Find a 4-star in Dubai Marina for 2 adults, 5 nights from ${day(40)}, under AED 600 a night with free cancellation. Ask the supplier for a better rate, then hold it for Ahmed Khan.` },
+  { label: 'Jeddah family trip', text: `Family of 4 to Jeddah, 3 nights from ${day(25)}, breakfast included. Get the best deal and hold it for Fatima Noor.` },
+  { label: 'Umrah in Makkah', text: `Umrah trip to Makkah for a family of 4, 4 nights from ${day(50)}, walking distance to the Haram with breakfast. Ask the supplier for a better rate and hold it for Yusuf Rahman.` },
+  { label: 'Riyadh business trip', text: `Business trip to Riyadh, 2 nights in Olaya from ${day(10)} for 1 adult. Just show me the best option, don't hold anything yet.` }
+];
+const chips = $('#chips');
+BRIEFS.forEach((b, i) => {
+  const c = document.createElement('button'); c.className = 'chip' + (i ? '' : ' on'); c.type = 'button'; c.textContent = b.label;
+  c.onclick = () => { $('#brief').value = b.text; chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); };
+  chips.appendChild(c);
+});
+$('#brief').value = BRIEFS[0].text;
+$('#brief').addEventListener('input', () => chips.querySelectorAll('.chip').forEach(x => x.classList.remove('on')));
+
+// Shorten long tokens in the raw JSON so it stays readable.
+const pretty = o => JSON.stringify(o, (k, v) => typeof v === 'string' && v.length > 64 ? v.slice(0, 28) + '…' + v.slice(-10) : v, 2);
+const shortArgs = a => Object.entries(a || {}).map(([k, v]) => `${k}: ${typeof v === 'string' && v.length > 24 ? v.slice(0, 14) + '…' : v}`).join(', ');
+
+function summary(step) {
+  const r = step.response || {};
+  if (r.error) return { cls: 'err', html: `<span class="pill bad">Error</span>${esc(r.error.message)}` };
+  if (step.method === 'initialize') return { html: `Connected to <b>${esc(r.result.serverInfo.title || r.result.serverInfo.name)}</b>, protocol ${esc(r.result.protocolVersion)}` };
+  if (step.method === 'tools/list') return { html: `Supplier offers <b>${r.result.tools.length} tools</b>: ${r.result.tools.map(t => esc(t.name)).join(', ')}` };
+  const res = r.result || {};
+  if (res.isError) return { cls: 'err', html: `<span class="pill bad">Refused</span>${esc((res.content || [])[0]?.text)}` };
+  const d = res.structuredContent || {};
+  switch (step.tool) {
+    case 'search_hotels':
+      if (!d.results.length) return { html: 'No hotels matched.' };
+      return { html: `<b>${d.results.length} hotels</b> with rooms for all ${d.nights} nights<div class="hotels">${d.results.slice(0, 5).map(h => `<div><span>${esc(h.name)} · ${h.stars}★ · ${h.guest_score}</span><span>${aed(h.from_per_night)}/night</span></div>`).join('')}</div>` };
+    case 'get_rates':
+      return { html: `<b>${d.rates.length} rate${d.rates.length === 1 ? '' : 's'}</b> at ${esc(d.name)}<div class="hotels">${d.rates.map(x => `<div><span>${esc(x.room)} · ${esc(x.board)} · ${esc(x.cancellation)}</span><span>${aed(x.total)}</span></div>`).join('')}</div>` };
+    case 'request_offer': {
+      const pill = d.decision === 'accepted' ? 'good' : d.decision === 'declined' ? 'bad' : 'gold';
+      const word = { accepted: 'Accepted', counter: 'Counter-offer', offer: 'Offer', declined: 'Declined' }[d.decision] || d.decision;
+      return { html: `<span class="pill ${pill}">Pricing agent: ${word}</span>${d.decision === 'declined' ? esc(d.reason) : `<b>${aed(d.total)}</b> instead of ${aed(d.original_total)} (−${d.discount_pct}%). ${esc(d.reason)}`}` };
+    }
+    case 'check_availability':
+      return { html: `<span class="pill good">Still available</span><b>${aed(d.total)}</b>, ${d.rooms_left} rooms left${d.price_changed ? ' · price changed' : ''}` };
+    case 'hold_booking':
+      return { html: `<span class="pill good">Held</span><b>${esc(d.short_ref)}</b> for ${esc(d.lead_guest)} · ${aed(d.total)} · hold expires in 30 min` };
+    case 'confirm_booking':
+      return { html: `<span class="pill good">Confirmed</span>Supplier <b>${esc(d.supplier_confirmation)}</b> · hotel <b>${esc(d.hotel_confirmation)}</b> · ${aed(d.total)} on agency credit` };
+    case 'cancel_booking':
+      return { html: `<span class="pill bad">Cancelled</span>${d.fee ? 'Fee ' + aed(d.fee) : 'No fee'}` };
+    case 'get_booking':
+      return { html: `<b>${esc(d.short_ref)}</b> · ${esc(d.status)}` };
+  }
+  return { html: 'Done' };
+}
+
+function rpcCard(step) {
+  const s = summary(step);
+  const p = step.request.params || {};
+  const m = step.method === 'tools/call' ? `tools/call <span style="color:var(--teal-dark)">${esc(step.tool)}</span> <small>${esc(shortArgs(p.arguments))}</small>` : esc(step.method);
+  const el = document.createElement('div'); el.className = 'rpc' + (s.cls ? ' ' + s.cls : '');
+  el.innerHTML = `<div class="req"><span class="tag out">Safar →</span><div class="m">${m}</div></div>
+    <div class="res"><span class="tag back">← Nuvo</span><div class="sum">${s.html}</div></div>
+    <details class="raw"><summary>Raw JSON-RPC request and response</summary><pre>${esc('// request\n' + pretty(step.request) + '\n\n// response\n' + pretty(step.response))}</pre></details>`;
+  return el;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let running = false;
+async function run() {
+  if (running) return;
+  const brief = $('#brief').value.trim();
+  if (brief.length < 8) { $('#status').textContent = 'Describe the stay first.'; return; }
+  running = true;
+  const btn = $('#run'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Agents working…';
+  $('#status').textContent = '';
+  const tl = $('#tl'); tl.innerHTML = '<div class="empty"><span class="spin"></span>  Safar is connecting to the supplier…</div>';
+  $('#counter').hidden = true;
+  let data;
+  try {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 55000);
+    const r = await fetch('/api/hotel-mcp?agent=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brief }), signal: ctrl.signal });
+    clearTimeout(t);
+    data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Request failed');
+  } catch (e) {
+    tl.innerHTML = `<div class="empty">The agents could not run just now (${esc(e.message)}). Please try again.</div>`;
+    btn.disabled = false; btn.textContent = 'Run the agents'; running = false; return;
+  }
+  tl.innerHTML = '';
+  document.getElementById('s2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  let calls = 0, ms = 0;
+  for (const st of data.steps) {
+    await sleep(st.type === 'rpc' ? 420 : 520);
+    if (st.type === 'rpc') { tl.appendChild(rpcCard(st)); calls++; ms += st.ms || 0; }
+    else { const m = document.createElement('div'); m.className = 'msg agent'; m.innerHTML = `<div class="by">Safar · thinking out loud</div>${esc(st.text)}`; tl.appendChild(m); }
+  }
+  await sleep(500);
+  const f = document.createElement('div'); f.className = 'final';
+  f.innerHTML = `<div class="by">Safar → traveller</div><p>${esc(data.answer)}</p>
+    <div class="mode">${data.mode === 'ai' ? `Live AI agent (${esc(data.model)}) choosing each tool call.` : `Guided agent: fixed steps over the same MCP calls${data.fallback ? ' (the AI model was not available just now)' : ''}.`}</div>`;
+  if (data.held) {
+    const ap = document.createElement('div'); ap.className = 'approve';
+    ap.innerHTML = `<span class="muted"><b>You are the traveller.</b> Approve ${aed(data.held.total)} and Safar confirms the booking with the supplier.</span><button class="btn" type="button">Approve and confirm booking</button>`;
+    ap.querySelector('button').onclick = () => approve(data.held, ap);
+    f.appendChild(ap);
+  }
+  tl.appendChild(f);
+  const c = $('#counter'); c.hidden = false;
+  c.innerHTML = `<span><b>${calls}</b> MCP messages</span><span><b>1</b> server URL</span><span><b>0</b> partner-specific code</span>`;
+  window.__calls = calls;
+  btn.disabled = false; btn.textContent = 'Run again'; running = false;
+}
+$('#run').onclick = run;
+
+function voucherText(c) {
+  return [
+    'Booking confirmation (demo voucher)', '',
+    `Hotel: ${c.hotel}, ${c.address_area}`,
+    `Room: ${c.room}, ${c.board}`,
+    `Check-in: ${c.check_in}`, `Check-out: ${c.check_out}`,
+    `Guests: ${c.adults} adult${c.adults > 1 ? 's' : ''}`, `Lead guest: ${c.lead_guest}`, '',
+    `Supplier confirmation: ${c.supplier_confirmation}`, `Hotel confirmation: ${c.hotel_confirmation}`,
+    `Total: AED ${Number(c.total).toLocaleString('en-US')} (${c.payment})`,
+    `Cancellation: ${c.cancellation}`, '',
+    'Booked by Safar Travel through Nuvo Bedbank over MCP.',
+    'This is a demo: the hotel, booking and payment are fictional.'
+  ].join('\n');
+}
+// jsPDF (MIT, vendor/jspdf.umd.min.js) is loaded only when someone downloads a voucher.
+let pdfLib = null;
+function loadPdf() {
+  if (pdfLib) return pdfLib;
+  pdfLib = new Promise((ok, fail) => {
+    const sc = document.createElement('script'); sc.src = '/hotel-mcp/vendor/jspdf.umd.min.js';
+    sc.onload = () => window.jspdf ? ok(window.jspdf.jsPDF) : fail(new Error('PDF library missing'));
+    sc.onerror = () => { pdfLib = null; fail(new Error('Could not load the PDF library')); };
+    document.head.appendChild(sc);
+  });
+  return pdfLib;
+}
+async function voucherPdf(c) {
+  const jsPDF = await loadPdf();
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, M = 18;
+  const slate = [0, 49, 67], teal = [12, 154, 176], green = [27, 138, 90], muted = [95, 104, 110], line = [216, 220, 222];
+  // header band
+  doc.setFillColor(...slate); doc.rect(0, 0, W, 34, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('Hotel voucher', M, 16);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Nuvo Bedbank  ·  booked by Safar Travel over MCP', M, 24);
+  doc.setFontSize(9); doc.text('DEMO · FICTIONAL', W - M, 16, { align: 'right' });
+  // status + refs
+  let y = 48;
+  doc.setFillColor(227, 244, 236); doc.roundedRect(M, y - 7, 34, 10, 2, 2, 'F');
+  doc.setTextColor(...green); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('CONFIRMED', M + 17, y, { align: 'center' });
+  doc.setTextColor(...muted); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  doc.text('Hotel confirmation', W - M - 92, y - 4); doc.text('Supplier confirmation', W - M, y - 4, { align: 'right' });
+  doc.setTextColor(...slate); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+  doc.text(c.hotel_confirmation, W - M - 92, y + 3); doc.text(c.supplier_confirmation, W - M, y + 3, { align: 'right' });
+  // hotel
+  y = 68; doc.setFontSize(16); doc.text(c.hotel, M, y);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(...muted); doc.text(c.address_area, M, y + 7);
+  doc.setDrawColor(...line); doc.line(M, y + 13, W - M, y + 13);
+  // details
+  const rows = [
+    ['Lead guest', c.lead_guest], ['Guests', `${c.adults} adult${c.adults > 1 ? 's' : ''}`],
+    ['Room', c.room], ['Board', c.board],
+    ['Check-in', c.check_in], ['Check-out', c.check_out],
+    ['Total', `AED ${Number(c.total).toLocaleString('en-US')}`], ['Payment', c.payment],
+    ['Cancellation', c.cancellation]
+  ];
+  y += 24;
+  for (const [k, val] of rows) {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...muted); doc.text(k, M, y);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...slate);
+    const lines = doc.splitTextToSize(String(val), W - M - 70); doc.text(lines, M + 42, y);
+    y += 8 + (lines.length - 1) * 5;
+  }
+  doc.line(M, y, W - M, y);
+  // note
+  y += 10; doc.setFillColor(233, 246, 248); doc.roundedRect(M, y - 6, W - 2 * M, 20, 2, 2, 'F');
+  doc.setTextColor(...teal); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('At check-in', M + 5, y);
+  doc.setTextColor(...slate); doc.setFont('helvetica', 'normal');
+  doc.text(doc.splitTextToSize(`Show this voucher and quote hotel confirmation ${c.hotel_confirmation} with the lead guest's ID.`, W - 2 * M - 10), M + 5, y + 6);
+  // footer
+  doc.setDrawColor(...line); doc.line(M, 270, W - M, 270);
+  doc.setTextColor(...muted); doc.setFontSize(8.5);
+  doc.text('Demo voucher from a prototype by Syed Sarfaraz Ahmed (sarfaraz27.vercel.app/hotel-mcp).', M, 277);
+  doc.text('Nuvo Bedbank, Safar Travel, the hotel, this booking and the payment are fictional. Not valid for travel.', M, 282);
+  doc.save(`Voucher ${c.hotel_confirmation}.pdf`);
+}
+function wireVoucher(v, c) {
+  const hint = v.querySelector('.hint'), pdfBtn = v.querySelector('[data-pdf]');
+  pdfBtn.onclick = async () => {
+    pdfBtn.disabled = true; const label = pdfBtn.textContent; pdfBtn.innerHTML = '<span class="spin"></span> Making PDF…';
+    try { await voucherPdf(c); hint.textContent = `Downloaded "Voucher ${c.hotel_confirmation}.pdf".`; }
+    catch (e) { hint.textContent = 'Could not make the PDF just now. Use Copy voucher instead.'; }
+    pdfBtn.disabled = false; pdfBtn.textContent = label;
+  };
+  v.querySelector('[data-copy]').onclick = async () => {
+    try { await navigator.clipboard.writeText(voucherText(c)); hint.textContent = 'Voucher copied. Paste it into any email or message.'; }
+    catch { hint.textContent = 'Copy is blocked in this browser. Select the voucher text above instead.'; }
+  };
+}
+
+async function approve(held, box) {
+  const btn = box.querySelector('button'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Confirming…';
+  let d;
+  try {
+    const r = await fetch('/api/hotel-mcp?agent=confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ booking_ref: held.booking_ref }) });
+    d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed');
+  } catch (e) { btn.disabled = false; btn.textContent = 'Try again'; box.querySelector('.muted').textContent = 'Could not confirm just now: ' + e.message; return; }
+  box.remove();
+  const tl = $('#tl');
+  for (const st of d.steps) {
+    await sleep(400);
+    if (st.type === 'rpc') tl.appendChild(rpcCard(st));
+    else { const m = document.createElement('div'); m.className = 'msg agent'; m.innerHTML = `<div class="by">Safar · thinking out loud</div>${esc(st.text)}`; tl.appendChild(m); }
+  }
+  await sleep(400);
+  const v = document.createElement('div');
+  if (d.ok) {
+    const c = d.confirmation;
+    v.className = 'voucher';
+    v.innerHTML = `<div class="by">Booking confirmed · demo voucher</div><p>${esc(d.answer)}</p><dl>
+      <dt>Hotel</dt><dd>${esc(c.hotel)}, ${esc(c.address_area)}</dd><dt>Room</dt><dd>${esc(c.room)} · ${esc(c.board)}</dd>
+      <dt>Stay</dt><dd>${esc(c.check_in)} to ${esc(c.check_out)} · ${c.adults} adult${c.adults > 1 ? 's' : ''}</dd><dt>Lead guest</dt><dd>${esc(c.lead_guest)}</dd>
+      <dt>Supplier ref</dt><dd>${esc(c.supplier_confirmation)}</dd><dt>Hotel ref</dt><dd>${esc(c.hotel_confirmation)}</dd>
+      <dt>Total</dt><dd>${aed(c.total)} · ${esc(c.payment)}</dd><dt>Policy</dt><dd>${esc(c.cancellation)}</dd></dl>
+      <div class="send"><button class="btn" type="button" data-pdf>Download voucher (PDF)</button><button class="btn ghost" type="button" data-copy>Copy voucher</button>
+        <span class="hint" aria-live="polite">The PDF is made in your browser. Nothing is sent anywhere.</span></div>`;
+    wireVoucher(v, c);
+  } else { v.className = 'final'; v.innerHTML = `<div class="by">Safar → traveller</div><p>${esc(d.answer)}</p>`; }
+  tl.appendChild(v);
+  const c = $('#counter'); c.innerHTML = `<span><b>${(window.__calls || 0) + 1}</b> MCP messages</span><span><b>1</b> server URL</span><span><b>0</b> partner-specific code</span>`;
+}
+
+// Connect section: read the tools straight from the live server.
+const url = location.origin + '/api/hotel-mcp?key=YOUR_KEY';
+$('#mcpUrl').textContent = url;
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy', 1500); } catch {} };
+$('#curl').textContent = `curl -s ${location.origin}/api/hotel-mcp \\\n  -H 'authorization: Bearer YOUR_KEY' \\\n  -H 'content-type: application/json' \\\n  -H 'accept: application/json, text/event-stream' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
+fetch('/api/hotel-mcp?agent=tools')
+  .then(r => r.json()).then(j => {
+    $('#tools').innerHTML = j.tools.map(t => `<div class="tool"><b>${esc(t.name)}${t.annotations?.readOnlyHint ? '<span class="ro">read-only</span>' : t.annotations?.destructiveHint ? '<span class="ro" style="color:var(--bad)">changes booking</span>' : '<span class="ro" style="color:var(--gold)">writes</span>'}</b>${esc(t.description.split('. ')[0].replace(/\.$/, ''))}.</div>`).join('');
+  }).catch(() => { $('#tools').innerHTML = '<div class="muted">Could not reach the server.</div>'; });
+</script>
+</body>
+</html>

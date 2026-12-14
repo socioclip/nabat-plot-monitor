@@ -63,6 +63,24 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/api/routes",
+      "destination": "/api/flights?op=routes"
+    },
+    {
+      "source": "/api/prices",
+      "destination": "/api/flights?op=prices"
+    },
+    {
+      "source": "/api/aircraft",
+      "destination": "/api/flights?op=aircraft"
+    },
+    {
+      "source": "/api/go",
+      "destination": "/api/flights?op=go"
+    }
+  ],
   "functions": {
     "api/ask-the-satellite.js": {
       "maxDuration": 60
@@ -77,6 +95,9 @@
       "maxDuration": 60
     },
     "api/ask-results.js": {
+      "maxDuration": 60
+    },
+    "api/hotel-mcp.js": {
       "maxDuration": 60
     }
   }
