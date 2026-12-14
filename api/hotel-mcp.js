@@ -3,6 +3,7 @@
 // to any MCP client as a remote server / custom connector. No auth: demo data only.
 
 const { handle, SUPPLIER } = require('./_hotel/server.js');
+const agent = require('./_hotel/agent.js');
 
 function cors(res) {
   res.setHeader('access-control-allow-origin', '*');
@@ -12,6 +13,8 @@ function cors(res) {
 }
 
 module.exports = async (req, res) => {
+  // The demo page's buyer agent shares this function: POST /api/hotel-mcp?agent=1
+  if (String((req.query && req.query.agent) || new URL(req.url, 'http://x').searchParams.get('agent') || '') === '1') return agent(req, res);
   cors(res);
   res.setHeader('cache-control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();

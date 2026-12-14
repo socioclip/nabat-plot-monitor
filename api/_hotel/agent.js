@@ -1,4 +1,4 @@
-// Agent-to-agent demo: "Safar", a fictional travel agency's AI agent, books a hotel for a traveller
+// Agent-to-agent demo (served by api/hotel-mcp.js?agent=1 to stay within the plan's function limit): "Safar", a fictional travel agency's AI agent, books a hotel for a traveller
 // by talking to the fictional supplier Nuzul Beds only through its MCP server.
 // Every step the agent takes is a real JSON-RPC message handled by the same code that serves
 // the public endpoint /api/hotel-mcp; the page shows each request and response.
@@ -7,8 +7,8 @@
 // fails, a guided agent with fixed steps runs the same MCP calls, so the demo always completes.
 // Optional: HOTEL_GROQ_MODEL.
 
-const { handle, TOOLS, CITIES } = require('./_hotel/server.js');
-const { HOTELS } = require('./_hotel/data.js');
+const { handle, TOOLS, CITIES } = require('./server.js');
+const { HOTELS } = require('./data.js');
 
 const GROQ_MODEL = process.env.HOTEL_GROQ_MODEL || process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
 const BUDGET_MS = 40000, CALL_MS = 15000, MAX_STEPS = 9;
@@ -169,7 +169,7 @@ function runGuided(brief) {
   return { steps: s.steps, mode: 'guided', answer: `Best option: ${base} Give me the lead guest's name and I'll hold it.` };
 }
 
-module.exports = async (req, res) => {
+module.exports = async function agentHandler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
   const brief = String(body.brief || '').trim().slice(0, 600);

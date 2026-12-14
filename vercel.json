@@ -79,7 +79,7 @@
     "api/ask-results.js": {
       "maxDuration": 60
     },
-    "api/hotel-agent.js": {
+    "api/hotel-mcp.js": {
       "maxDuration": 60
     }
   }

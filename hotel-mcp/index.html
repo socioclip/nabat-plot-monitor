@@ -294,7 +294,7 @@ async function run() {
   let data;
   try {
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 55000);
-    const r = await fetch('/api/hotel-agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brief }), signal: ctrl.signal });
+    const r = await fetch('/api/hotel-mcp?agent=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brief }), signal: ctrl.signal });
     clearTimeout(t);
     data = await r.json();
     if (!r.ok) throw new Error(data.error || 'Request failed');

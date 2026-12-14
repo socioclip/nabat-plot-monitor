@@ -3,7 +3,7 @@
 // (Claude, ChatGPT, a travel agency's own agent) can discover and call them with no custom integration.
 //
 // handle(message) takes one JSON-RPC 2.0 message and returns the response (or null for a notification).
-// It is used by api/hotel-mcp.js (the public Streamable HTTP endpoint) and by api/hotel-agent.js (the demo agent).
+// It is used by api/hotel-mcp.js (the public Streamable HTTP endpoint) and by _hotel/agent.js (the demo buyer agent).
 //
 // Stateless by design: rate keys and booking references are signed tokens that carry their own data,
 // so the server needs no database. Nothing here books a real hotel.
