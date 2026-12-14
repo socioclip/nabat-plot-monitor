@@ -1,4 +1,4 @@
-// Nuzul Beds MCP server (fictional B2B hotel wholesaler).
+// Nuvo Bedbank MCP server (fictional B2B hotel wholesaler).
 // Exposes the supplier's hotel API as Model Context Protocol tools, so any MCP client
 // (Claude, ChatGPT, a travel agency's own agent) can discover and call them with no custom integration.
 //
@@ -11,9 +11,9 @@
 const crypto = require('crypto');
 const { HOTELS, CITIES, CITY_ALIASES, SUPPLIER, CURRENCY } = require('./data.js');
 
-const SECRET = process.env.HOTEL_MCP_SECRET || 'nuzul-beds-demo-secret';
+const SECRET = process.env.HOTEL_MCP_SECRET || 'nuvo-bedbank-demo-secret';
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_INFO = { name: 'nuzul-beds-hotels', title: 'Nuzul Beds Hotels (demo)', version: '1.0.0' };
+const SERVER_INFO = { name: 'nuvo-bedbank-hotels', title: 'Nuvo Bedbank Hotels (demo)', version: '1.0.0' };
 const HOLD_TTL_MS = 30 * 60 * 1000, DAY = 86400000;
 
 // ---------- helpers ----------
@@ -191,19 +191,19 @@ function readRate(key) {
 }
 
 
-// Booking references carry their own state: NZB. held, NZK. confirmed, NZX. cancelled.
+// Booking references carry their own state: NVB. held, NVK. confirmed, NVX. cancelled.
 function readBooking(ref) {
   const r = String(ref || '').trim();
-  for (const [prefix, state] of [['NZB.', 'held'], ['NZK.', 'confirmed'], ['NZX.', 'cancelled']]) {
+  for (const [prefix, state] of [['NVB.', 'held'], ['NVK.', 'confirmed'], ['NVX.', 'cancelled']]) {
     const b = open(prefix, r);
     if (b) return { b, state, ref: r };
   }
   throw new ToolError('Unknown booking_ref. Copy it exactly from hold_booking or confirm_booking.');
 }
-const shortRef = ref => 'NZ-' + sign(String(ref).trim()).slice(0, 6).toUpperCase().replace(/[-_]/g, 'X');
+const shortRef = ref => 'NV-' + sign(String(ref).trim()).slice(0, 6).toUpperCase().replace(/[-_]/g, 'X');
 function confirmNo(holdRef) {
   const x = crypto.createHmac('sha256', SECRET).update('confirm|' + holdRef).digest('hex').toUpperCase();
-  return { supplier: 'NZC-' + x.slice(0, 8), hotel: 'HTL-' + parseInt(x.slice(8, 15), 16).toString().slice(0, 7) };
+  return { supplier: 'NVC-' + x.slice(0, 8), hotel: 'HTL-' + parseInt(x.slice(8, 15), 16).toString().slice(0, 7) };
 }
 function confirmedOut(b, ref, already) {
   const h = findHotel(b.h), room = h.rooms.find(x => x.code === b.r);
@@ -281,7 +281,7 @@ const RUN = {
     if (guest.length < 3) throw new ToolError('lead_guest needs the full name of the lead guest.');
     const total = r.d ? r.t : q.total;
     const until = Date.now() + HOLD_TTL_MS;
-    const ref = seal('NZB.', { h: h.id, r: room.code, ci: s.ci, co: s.co, a: r.a, t: total, g: guest, ar: String(a.agency_reference || '').slice(0, 40), u: until });
+    const ref = seal('NVB.', { h: h.id, r: room.code, ci: s.ci, co: s.co, a: r.a, t: total, g: guest, ar: String(a.agency_reference || '').slice(0, 40), u: until });
     return { status: 'held', booking_ref: ref, short_ref: shortRef(ref),
       hold_expires_at: new Date(until).toISOString(), hotel: h.name, room: room.name, board: room.board, lead_guest: guest, adults: r.a,
       check_in: s.ci, check_out: s.co, nights: s.nights, total, currency: CURRENCY, cancellation: q.cancel,
@@ -296,7 +296,7 @@ const RUN = {
     const h = findHotel(st.b.h), room = h.rooms.find(x => x.code === st.b.r);
     const s2 = stay(st.b.ci, st.b.co), q = quote(h, room, s2, st.b.a);
     if (!q) throw new ToolError('The room sold out while on hold. Search again.');
-    const ref = seal('NZK.', { ...st.b, c: confirmNo(st.ref) }); // same hold -> same reference: safe to retry
+    const ref = seal('NVK.', { ...st.b, c: confirmNo(st.ref) }); // same hold -> same reference: safe to retry
     return confirmedOut({ ...st.b, c: confirmNo(st.ref) }, ref, false);
   },
   cancel_booking(a) {
@@ -308,7 +308,7 @@ const RUN = {
       const deadline = room.refundable ? parseDate(st.b.ci) - room.cancelDays * DAY : -Infinity;
       fee = todayUTC() <= deadline ? 0 : st.b.t;
     }
-    const ref = seal('NZX.', { ...st.b, f: fee });
+    const ref = seal('NVX.', { ...st.b, f: fee });
     return { status: 'cancelled', booking_ref: ref, was: st.state, hotel: h.name, fee, currency: CURRENCY,
       note: st.state === 'held' ? 'Hold released. Nothing was charged.' : fee ? 'Cancelled after the free-cancellation date: the full stay is charged (demo).' : 'Cancelled within the free-cancellation window: no fee (demo).' };
   },

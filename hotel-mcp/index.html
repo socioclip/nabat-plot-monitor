@@ -163,7 +163,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
 
   <div class="eyebrow">Prototype · Agentic hotel distribution</div>
   <h1>A hotel supplier that AI agents can book through MCP</h1>
-  <p class="lead">Nuzul Beds, a fictional B2B hotel wholesaler, puts its hotel API behind an MCP server. Safar, a travel agency's AI agent, finds a room, negotiates with the supplier's pricing agent and holds it. The traveller approves, and Safar confirms the booking. Neither side builds a custom integration.</p>
+  <p class="lead">Nuvo Bedbank, a fictional B2B hotel wholesaler, puts its hotel API behind an MCP server. Safar, a travel agency's AI agent, finds a room, negotiates with the supplier's pricing agent and holds it. The traveller approves, and Safar confirms the booking. Neither side builds a custom integration.</p>
   <ol class="flow" aria-label="Booking flow"><li>Search</li><li>Rates</li><li>Negotiate</li><li>Recheck</li><li>Hold</li><li class="you">Traveller approves</li><li>Confirm</li></ol>
 
   <div class="parties" aria-label="Who is talking">
@@ -173,7 +173,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
     </div>
     <div class="pipe"><span class="line">JSON-RPC · MCP</span></div>
     <div class="party supplier">
-      <div class="who"><span class="av s">N</span>Nuzul Beds · supplier</div>
+      <div class="who"><span class="av s">N</span>Nuvo Bedbank · supplier</div>
       <p>An MCP server over the hotel API, with 8 tools from search to confirmed booking, and a pricing agent that accepts, counters or declines offers.</p>
     </div>
   </div>
@@ -301,7 +301,7 @@ function rpcCard(step) {
   const m = step.method === 'tools/call' ? `tools/call <span style="color:var(--teal-dark)">${esc(step.tool)}</span> <small>${esc(shortArgs(p.arguments))}</small>` : esc(step.method);
   const el = document.createElement('div'); el.className = 'rpc' + (s.cls ? ' ' + s.cls : '');
   el.innerHTML = `<div class="req"><span class="tag out">Safar →</span><div class="m">${m}</div></div>
-    <div class="res"><span class="tag back">← Nuzul</span><div class="sum">${s.html}</div></div>
+    <div class="res"><span class="tag back">← Nuvo</span><div class="sum">${s.html}</div></div>
     <details class="raw"><summary>Raw JSON-RPC request and response</summary><pre>${esc('// request\n' + pretty(step.request) + '\n\n// response\n' + pretty(step.response))}</pre></details>`;
   return el;
 }
@@ -364,7 +364,7 @@ function voucherText(c) {
     `Supplier confirmation: ${c.supplier_confirmation}`, `Hotel confirmation: ${c.hotel_confirmation}`,
     `Total: AED ${Number(c.total).toLocaleString('en-US')} (${c.payment})`,
     `Cancellation: ${c.cancellation}`, '',
-    'Booked by Safar Travel through Nuzul Beds over MCP.',
+    'Booked by Safar Travel through Nuvo Bedbank over MCP.',
     'This is a demo: the hotel, booking and payment are fictional.'
   ].join('\n');
 }
@@ -388,7 +388,7 @@ async function voucherPdf(c) {
   // header band
   doc.setFillColor(...slate); doc.rect(0, 0, W, 34, 'F');
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('Hotel voucher', M, 16);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Nuzul Beds  ·  booked by Safar Travel over MCP', M, 24);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Nuvo Bedbank  ·  booked by Safar Travel over MCP', M, 24);
   doc.setFontSize(9); doc.text('DEMO · FICTIONAL', W - M, 16, { align: 'right' });
   // status + refs
   let y = 48;
@@ -427,7 +427,7 @@ async function voucherPdf(c) {
   doc.setDrawColor(...line); doc.line(M, 270, W - M, 270);
   doc.setTextColor(...muted); doc.setFontSize(8.5);
   doc.text('Demo voucher from a prototype by Syed Sarfaraz Ahmed (sarfaraz27.vercel.app/hotel-mcp).', M, 277);
-  doc.text('Nuzul Beds, Safar Travel, the hotel, this booking and the payment are fictional. Not valid for travel.', M, 282);
+  doc.text('Nuvo Bedbank, Safar Travel, the hotel, this booking and the payment are fictional. Not valid for travel.', M, 282);
   doc.save(`Voucher ${c.hotel_confirmation}.pdf`);
 }
 function wireVoucher(v, c) {

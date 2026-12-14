@@ -1,5 +1,5 @@
 // Agent-to-agent demo (served by api/hotel-mcp.js?agent=1 to stay within the plan's function limit): "Safar", a fictional travel agency's AI agent, books a hotel for a traveller
-// by talking to the fictional supplier Nuzul Beds only through its MCP server.
+// by talking to the fictional supplier Nuvo Bedbank only through its MCP server.
 // Every step the agent takes is a real JSON-RPC message handled by the same code that serves
 // the public endpoint /api/hotel-mcp; the page shows each request and response.
 //
@@ -36,7 +36,7 @@ function rpcSession() {
 
 function systemPrompt() {
   const today = iso(Date.now());
-  return `You are Safar, the booking agent of Safar Travel (a fictional travel agency). You act for a traveller and you reach the hotel supplier Nuzul Beds ONLY through its MCP tools. Today is ${today}. Prices are AED.
+  return `You are Safar, the booking agent of Safar Travel (a fictional travel agency). You act for a traveller and you reach the hotel supplier Nuvo Bedbank ONLY through its MCP tools. Today is ${today}. Prices are AED.
 
 Work in this order:
 1. search_hotels with the traveller's city, dates, adults and any filters they gave (area, stars, budget, free cancellation).
@@ -180,7 +180,7 @@ function runGuided(brief) {
   const p = parseBrief(brief), s = rpcSession();
   s.send('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'safar-travel-agent', version: '1.0.0' } });
   s.send('tools/list');
-  if (!p.city) return { steps: s.steps, mode: 'guided', answer: `Nuzul Beds only sells hotels in ${CITIES.join(', ')}. Tell me which of these cities you need and I'll search it.` };
+  if (!p.city) return { steps: s.steps, mode: 'guided', answer: `Nuvo Bedbank only sells hotels in ${CITIES.join(', ')}. Tell me which of these cities you need and I'll search it.` };
   const args = { city: p.city, check_in: p.ci, check_out: p.co, adults: p.adults,
     ...(p.area ? { area: p.area } : {}), ...(p.stars ? { min_stars: p.stars } : {}), ...(p.budget ? { max_price_per_night: p.budget } : {}), ...(p.refundable ? { refundable_only: true } : {}) };
   s.note('agent', `Searching ${p.city}${p.area ? ' (' + p.area + ')' : ''} for ${p.adults} adult${p.adults > 1 ? 's' : ''}, ${p.ci} to ${p.co}${p.budget ? `, under AED ${n(p.budget)} a night` : ''}.`);
@@ -189,7 +189,7 @@ function runGuided(brief) {
     s.note('agent', 'Nothing matched every filter, so I am relaxing the budget and area.');
     const { max_price_per_night, area, ...rest } = args; r = s.call('search_hotels', rest);
   }
-  if (!r.ok || !r.data.results.length) return { steps: s.steps, mode: 'guided', answer: `Nuzul Beds has nothing available for those dates${r.ok ? '' : ' (' + r.text + ')'}. Try other dates or a different city.` };
+  if (!r.ok || !r.data.results.length) return { steps: s.steps, mode: 'guided', answer: `Nuvo Bedbank has nothing available for those dates${r.ok ? '' : ' (' + r.text + ')'}. Try other dates or a different city.` };
   const nights = r.data.nights;
   const walkable = p.walk ? r.data.results.filter(h => h.amenities.some(a => /walk/i.test(a))) : [];
   const pick = [...(walkable.length ? walkable : r.data.results)].sort((a, b) => (b.guest_score - a.guest_score) * 40 + (a.from_per_night - b.from_per_night) / 10)[0];
@@ -204,7 +204,7 @@ function runGuided(brief) {
   const lead = (Date.parse(p.ci + 'T00:00:00Z') - Date.now()) / DAY;
   if (nights >= 3 || lead >= 21) {
     const target = Math.round(rate.total * 0.94);
-    s.note('agent', `${rate.room}, ${rate.board} is AED ${n(rate.total)} for ${nights} nights. It's a ${nights}-night stay, so I'm asking Nuzul Beds' pricing agent for AED ${n(target)}.`);
+    s.note('agent', `${rate.room}, ${rate.board} is AED ${n(rate.total)} for ${nights} nights. It's a ${nights}-night stay, so I'm asking Nuvo Bedbank's pricing agent for AED ${n(target)}.`);
     const o = s.call('request_offer', { rate_key: rate.rate_key, target_total: target, note: 'Repeat partner, ready to hold now.' });
     if (o.ok && o.data.rate_key) { use = o.data; saving = rate.total - o.data.total; s.note('agent', `The supplier ${o.data.decision === 'accepted' ? 'accepted' : 'countered at'} AED ${n(o.data.total)}, a saving of AED ${n(saving)}.`); }
     else if (o.ok) s.note('agent', `The supplier declined: ${o.data.reason}`);
@@ -212,7 +212,7 @@ function runGuided(brief) {
   s.note('agent', 'Rechecking the rate before I commit to it.');
   const c = s.call('check_availability', { rate_key: use.rate_key });
   if (!c.ok) return { steps: s.steps, mode: 'guided', answer: `The rate could not be confirmed: ${c.text}` };
-  const base = `${use.hotel}, ${use.room} (${use.board}), ${use.check_in} to ${use.check_out}, ${use.nights} nights for ${p.adults} adult${p.adults > 1 ? 's' : ''}: AED ${n(use.total)} total. ${use.cancellation}.${saving ? ` Nuzul Beds' pricing agent took AED ${n(saving)} off.` : ''}`;
+  const base = `${use.hotel}, ${use.room} (${use.board}), ${use.check_in} to ${use.check_out}, ${use.nights} nights for ${p.adults} adult${p.adults > 1 ? 's' : ''}: AED ${n(use.total)} total. ${use.cancellation}.${saving ? ` Nuvo Bedbank's pricing agent took AED ${n(saving)} off.` : ''}`;
   if (p.hold && p.guest) {
     s.note('agent', `Holding it for ${p.guest}.`);
     const h = s.call('hold_booking', { rate_key: use.rate_key, lead_guest: p.guest, agency_reference: 'SAFAR-' + Date.now().toString(36).toUpperCase().slice(-5) });
@@ -226,9 +226,9 @@ function runGuided(brief) {
 async function confirm(req, res) {
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
   const ref = String(body.booking_ref || '').trim();
-  if (!ref.startsWith('NZB.') || ref.length > 600) return res.status(400).json({ error: 'Send the booking_ref of a held booking.' });
+  if (!ref.startsWith('NVB.') || ref.length > 600) return res.status(400).json({ error: 'Send the booking_ref of a held booking.' });
   const s = rpcSession();
-  s.note('agent', 'The traveller approved. Confirming the held booking with Nuzul Beds.');
+  s.note('agent', 'The traveller approved. Confirming the held booking with Nuvo Bedbank.');
   const r = s.call('confirm_booking', { booking_ref: ref, traveller_approved: true, payment: 'agency_credit' });
   res.setHeader('cache-control', 'no-store');
   if (!r.ok) return res.status(200).json({ steps: s.steps, ok: false, answer: `The booking could not be confirmed: ${r.text}` });

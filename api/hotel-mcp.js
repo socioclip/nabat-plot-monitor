@@ -1,5 +1,5 @@
 // Public MCP endpoint (Streamable HTTP transport, stateless, JSON responses) for the
-// fictional Nuzul Beds hotel supplier, plus the demo page's own routes.
+// fictional Nuvo Bedbank hotel supplier, plus the demo page's own routes.
 //
 //   POST /api/hotel-mcp                MCP JSON-RPC. Needs an access key (see _hotel/guard.js).
 //   GET  /api/hotel-mcp?agent=tools    Tool list for the demo page (no key, read-only metadata).
@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
   if (wait) { res.setHeader('retry-after', wait); return rpcErr(res, 429, -32000, `Rate limit: try again in ${wait} seconds.`); }
   if (!guard.keysConfigured()) return rpcErr(res, 503, -32000, `${SUPPLIER} MCP server (demo) is closed: no access keys are configured.`);
   if (!guard.validKey(guard.keyFrom(req))) {
-    res.setHeader('www-authenticate', 'Bearer realm="nuzul-beds-mcp"');
+    res.setHeader('www-authenticate', 'Bearer realm="nuvo-bedbank-mcp"');
     return rpcErr(res, 401, -32001, 'Access key required. Send Authorization: Bearer <key>, x-api-key, or ?key=<key>. Ask Syed Sarfaraz Ahmed for a key.');
   }
   if (req.method === 'GET' || req.method === 'DELETE') {
