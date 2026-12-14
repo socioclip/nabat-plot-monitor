@@ -4,154 +4,212 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hotel MCP · Syed Sarfaraz Ahmed</title>
-<meta name="description" content="A hotel supplier that AI agents can book through MCP. A travel agency's agent searches, negotiates with the supplier's pricing agent and holds a room, with no custom integration.">
+<meta name="description" content="Watch an AI travel agent book a hotel from a supplier by itself over MCP: it searches, negotiates and holds a room, you approve, and the booking is confirmed.">
 <meta property="og:title" content="Hotel MCP · Syed Sarfaraz Ahmed">
-<meta property="og:description" content="A hotel supplier that AI agents can book through MCP. A travel agency's agent searches, negotiates with the supplier's pricing agent and holds a room, with no custom integration.">
+<meta property="og:description" content="Watch an AI travel agent book a hotel from a supplier by itself over MCP: it searches, negotiates and holds a room, you approve, and the booking is confirmed.">
 <meta property="og:url" content="https://sarfaraz27.vercel.app/hotel-mcp">
 <link rel="canonical" href="https://sarfaraz27.vercel.app/hotel-mcp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315171B'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='15' fill='%23F6F4EF'%3ESA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-/* Colour = who is talking: buyer agent (teal), supplier (slate), person (white). */
+/* Colour = who is acting: travel agent AI (teal), hotel supplier (slate), you, the traveller (gold). */
 :root{
   --bg:#FFFFFF; --sunk:#F4F6F7; --line:#D8DCDE;
-  --ink:#1F2428; --muted:#5F686E; --slate:#003143; --slate-2:#0B4A60; --slate-soft:#E7EEF1;
+  --ink:#1F2428; --muted:#5F686E; --slate:#003143; --slate-soft:#E7EEF1; --slate-line:#C9D8DE;
   --teal:#0C9AB0; --teal-dark:#0A7E90; --teal-soft:#E9F6F8; --teal-line:#BDE4EA;
-  --good:#1B8A5A; --good-soft:#E3F4EC; --bad:#C62F3A; --bad-soft:#FDECEE; --gold:#B7791F; --gold-soft:#FBF3E4;
+  --good:#1B8A5A; --good-soft:#E3F4EC; --bad:#C62F3A; --bad-soft:#FDECEE; --gold:#A86A12; --gold-soft:#FBF3E4; --gold-line:#EBD3A6;
   --font:"Open Sans",ui-sans-serif,system-ui,sans-serif; --code:ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme:light;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
-.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
 h1,h2,h3{text-wrap:balance;margin:0;color:var(--slate)}
-h1{font-size:clamp(26px,4vw,40px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
-h2{font-size:clamp(19px,2.2vw,22px);line-height:1.25;font-weight:700}
-h3{font-size:16px;font-weight:700}
+h1{font-size:clamp(27px,4.4vw,42px);line-height:1.13;font-weight:800;letter-spacing:-.015em}
+h2{font-size:clamp(19px,2.4vw,23px);line-height:1.25;font-weight:700}
+h3{font-size:15.5px;font-weight:700}
 p{margin:0}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:28px;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--slate)}
-.logo .mk{width:34px;height:34px;border-radius:9px;background:var(--slate);display:grid;place-items:center;flex:none;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em}
+a{color:var(--teal-dark)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:30px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--slate)}
+.logo .mk{width:34px;height:34px;border-radius:9px;background:var(--slate);display:grid;place-items:center;flex:none;color:#fff;font-size:11.5px;font-weight:800}
 .back{font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap}
 .back:hover{color:var(--ink)}
-.eyebrow{font-size:12px;color:var(--teal-dark);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
-.lead{color:var(--muted);margin-top:12px;font-size:16px;max-width:66ch}
-.step{margin-top:40px}
-.sh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--teal);flex:none}
-.card{border:1px solid var(--line);border-radius:10px;padding:18px;background:#fff;box-shadow:0 1px 3px rgba(0,49,67,.06)}
+.eyebrow{font-size:12px;color:var(--teal-dark);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.lead{color:var(--muted);margin-top:14px;font-size:16.5px;max-width:62ch}
+.lead b{color:var(--ink);font-weight:600}
 .muted{color:var(--muted);font-size:14px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:6px;border:1px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.small{font-size:13px;color:var(--muted)}
+section{margin-top:44px}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--slate);flex:none}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px 42px}
+.sh:not(:has(.n))+.sub{margin-left:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none}
 .btn:hover:not([disabled]){background:var(--teal-dark);border-color:var(--teal-dark)}
 .btn.ghost{background:#fff;color:var(--teal-dark)}
 .btn.ghost:hover:not([disabled]){background:var(--teal-soft)}
+.btn.gold{background:var(--gold);border-color:var(--gold)}
+.btn.gold:hover:not([disabled]){background:#8E5A0F;border-color:#8E5A0F}
+.btn.big{padding:14px 26px;font-size:16px}
 .btn[disabled]{background:var(--sunk);border-color:var(--line);color:var(--muted);cursor:default}
-.btn:focus-visible,.chip:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+:is(.btn,.trip,textarea,summary,.seg button):focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;display:inline-block;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
-
-/* parties */
-.parties{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin-top:26px}
-.party{border-radius:10px;padding:14px 16px;border:1px solid var(--line)}
-.party.buyer{background:var(--teal-soft);border-color:var(--teal-line)}
-.party.supplier{background:var(--slate-soft);border-color:#C9D8DE}
-.party .who{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--slate)}
-.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex:none}
-.av.b{background:var(--teal)} .av.s{background:var(--slate)}
-.party p{font-size:13.5px;color:var(--muted);margin-top:6px}
-.pipe{display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;color:var(--slate);min-width:86px}
-.pipe .line{font-family:var(--code);font-size:11px;font-weight:600;color:var(--teal-dark);background:#fff;border:1px dashed var(--teal-line);border-radius:100px;padding:4px 10px;white-space:nowrap}
-
-/* flow strip */
-.flow{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:16px 0 0;counter-reset:f}
-.flow li{font-size:12.5px;font-weight:600;color:var(--slate);background:var(--sunk);border:1px solid var(--line);border-radius:100px;padding:4px 11px 4px 8px;counter-increment:f}
-.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--slate);color:#fff;font-size:10.5px;margin-right:6px}
-.flow li.you{background:var(--gold-soft);border-color:#EBD3A6;color:var(--gold)}
-.flow li.you::before{background:var(--gold)}
-/* approval + voucher */
-.approve{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
-.approve .muted{flex:1;min-width:200px}
-.voucher{border:2px solid var(--good);border-radius:12px;padding:16px 18px;background:#fff;animation:in .35s ease both}
-.voucher .by{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--good);margin-bottom:6px}
-.voucher dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:14px}
-.voucher dt{color:var(--muted)} .voucher dd{margin:0;font-weight:600;color:var(--slate)}
-.send{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.send .btn{padding:9px 16px;font-size:14px}
-.send .hint{font-size:12.5px;color:var(--muted);width:100%}
-.keynote{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid #EBD3A6;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
-.keynote b{color:var(--gold)}
-/* brief */
-textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:100px;padding:7px 13px;font:inherit;font-size:13px;color:var(--slate);cursor:pointer}
-.chip:hover{border-color:var(--teal);background:var(--teal-soft)}
-.chip.on{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-
-/* timeline */
-.tl{display:grid;gap:10px}
-.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:14px;background:var(--sunk)}
-.msg{max-width:84%;border-radius:12px;padding:10px 14px;font-size:14.5px;animation:in .35s ease both}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.msg .by{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
-.msg.agent{justify-self:start;background:var(--teal-soft);border:1px solid var(--teal-line)}
-.msg.agent .by{color:var(--teal-dark)}
-.rpc{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;animation:in .35s ease both}
-.rpc .req,.rpc .res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 14px}
-.rpc .req{background:#fff}
-.rpc .res{background:var(--slate-soft);border-top:1px solid #D5E1E6}
-.tag{font-family:var(--code);font-size:11px;font-weight:700;border-radius:5px;padding:3px 7px;white-space:nowrap;margin-top:1px}
-.tag.out{background:var(--teal);color:#fff}
-.tag.back{background:var(--slate);color:#fff}
-.rpc .m{font-family:var(--code);font-size:13px;color:var(--slate);font-weight:600;overflow-wrap:anywhere}
-.rpc .m small{font-weight:400;color:var(--muted)}
-.rpc .sum{font-size:14px;color:var(--ink)}
-.rpc .sum b{color:var(--slate)}
-.rpc.err .res{background:var(--bad-soft)}
+
+/* how it works */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px;counter-reset:h}
+.how div{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:#fff}
+.how b{display:flex;align-items:center;gap:8px;color:var(--slate);font-size:15px}
+.how b i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.how p{font-size:13.5px;color:var(--muted);margin-top:6px}
+.how .you{background:var(--gold-soft);border-color:var(--gold-line)} .how .you i{background:var(--gold)}
+.how .ag{background:var(--teal-soft);border-color:var(--teal-line)} .how .ag i{background:var(--teal)}
+.how .ok{background:var(--good-soft);border-color:#BFE3CF} .how .ok i{background:var(--good)}
+.mcpnote{margin-top:12px;font-size:13.5px;color:var(--muted)}
+.mcpnote b{color:var(--slate)}
+
+/* trips */
+.trips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trip{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.trip:hover{border-color:var(--teal);box-shadow:0 4px 14px rgba(12,154,176,.14)}
+.trip[aria-pressed="true"]{border:2px solid var(--teal);padding:13px 15px;background:var(--teal-soft)}
+.trip .ic{grid-row:span 2;width:40px;height:40px;border-radius:10px;background:var(--slate-soft);display:grid;place-items:center;font-size:20px}
+.trip[aria-pressed="true"] .ic{background:#fff}
+.trip b{font-size:15.5px;color:var(--slate)}
+.trip span{font-size:13px;color:var(--muted)}
+.own{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px}
+.own label{display:grid;gap:2px;margin-bottom:8px}
+.own label b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
+.own label span{font-size:13px;color:var(--muted)}
+textarea{width:100%;min-height:92px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+.req{margin-top:14px;font-size:14px;background:var(--sunk);border-radius:10px;padding:12px 14px;color:var(--ink)}
+.req b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-bottom:2px}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+
+/* progress */
+.watch{scroll-margin-top:12px}
+.steps{display:flex;gap:0;list-style:none;margin:0 0 6px;padding:14px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow-x:auto;position:sticky;top:8px;z-index:5;box-shadow:0 2px 10px rgba(0,49,67,.06)}
+.steps li{flex:1;min-width:74px;text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);position:relative;padding:0 2px}
+.steps li::before{content:"";display:block;width:22px;height:22px;margin:0 auto 6px;border-radius:50%;border:2px solid var(--line);background:#fff;box-sizing:border-box}
+.steps li::after{content:"";position:absolute;top:10px;left:calc(50% + 14px);right:calc(-50% + 14px);height:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps li.done{color:var(--slate)}
+.steps li.done::before{background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--teal)}
+.steps li.done::after{background:var(--teal)}
+.steps li.skip{color:#9AA3A8}
+.steps li.skip::before{border-style:dashed}
+.steps li.now{color:var(--teal-dark)}
+.steps li.now::before{border-color:var(--teal);animation:pulse 1.2s ease-in-out infinite}
+.steps li.you.now{color:var(--gold)}
+.steps li.you.now::before{border-color:var(--gold);background:var(--gold-soft)}
+.steps li.you.done::before{background-color:var(--gold);border-color:var(--gold)}
+.steps li.fin.done::before{background-color:var(--good);border-color:var(--good)}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(12,154,176,.18)}}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--teal-dark);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:#fff;color:var(--muted);padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--slate);color:#fff}
+
+/* conversation */
+.tl{display:grid;gap:10px}
+.sys{justify-self:center;font-size:13px;color:var(--muted);background:var(--sunk);border-radius:100px;padding:6px 14px;text-align:center;animation:in .35s ease both}
+.b{max-width:86%;border-radius:14px;padding:10px 14px;font-size:14.5px;animation:in .35s ease both}
+.b .who{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin-bottom:3px}
+.b .who i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:10.5px;flex:none}
+.b.ag{justify-self:start;background:var(--teal-soft);border:1px solid var(--teal-line);border-bottom-left-radius:4px}
+.b.ag .who{color:var(--teal-dark)} .b.ag .who i{background:var(--teal)}
+.b.sup{justify-self:end;background:var(--slate-soft);border:1px solid var(--slate-line);border-bottom-right-radius:4px}
+.b.sup .who{color:var(--slate)} .b.sup .who i{background:var(--slate)}
+.b.sup.err{background:var(--bad-soft);border-color:#F2C2C6}
+.b .act{font-weight:600;color:var(--slate)}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:100px;padding:2px 9px;margin-right:6px}
 .pill.good{background:var(--good-soft);color:var(--good)} .pill.gold{background:var(--gold-soft);color:var(--gold)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
-details.raw{border-top:1px solid var(--line)}
-details.raw summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:7px 14px;list-style:none}
+.rows{display:grid;gap:4px;margin-top:6px}
+.rows div{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-bottom:1px dotted var(--slate-line);padding-bottom:3px}
+.rows span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:var(--slate)}
+/* technical view */
+.tech{display:none}
+.watch.techon .tech{display:block}
+.watch.techon .sys.tech{display:block}
+.rpcline{font-family:var(--code);font-size:12px;color:var(--slate);margin-top:6px;overflow-wrap:anywhere}
+.rpcline em{font-style:normal;color:var(--teal-dark);font-weight:700}
+details.raw{margin-top:6px}
+details.raw summary{cursor:pointer;font-size:12px;color:var(--muted);list-style:none}
 details.raw summary::-webkit-details-marker{display:none}
 details.raw summary::before{content:"{ } ";font-family:var(--code);color:var(--teal-dark)}
-details.raw pre{margin:0;padding:10px 14px 14px;font-family:var(--code);font-size:11.5px;line-height:1.5;background:#0F2530;color:#D7E7EE;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-word}
-.hotels{display:grid;gap:4px;margin-top:6px}
-.hotels div{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px dotted #C9D8DE;padding-bottom:3px}
-.hotels span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:var(--slate)}
-.final{border:2px solid var(--teal);border-radius:12px;padding:16px 18px;background:#fff;animation:in .35s ease both}
-.final .by{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--teal-dark);margin-bottom:4px}
-.final p{font-size:15.5px;white-space:pre-line}
-.mode{font-size:12.5px;color:var(--muted);margin-top:10px}
-.counter{display:flex;flex-wrap:wrap;gap:16px;margin-top:4px;font-size:13px;color:var(--muted)}
-.counter b{color:var(--slate);font-variant-numeric:tabular-nums}
+details.raw pre{margin:6px 0 0;padding:10px 12px;font-family:var(--code);font-size:11.5px;line-height:1.5;background:#0F2530;color:#D7E7EE;border-radius:8px;overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
 
-/* why */
+/* result + voucher */
+.result{border:2px solid var(--gold-line);background:#fff;border-radius:14px;padding:18px;animation:in .35s ease both}
+.result .hd{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-bottom:8px}
+.result h3{font-size:19px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.facts div{background:var(--sunk);border-radius:10px;padding:10px 12px}
+.facts small{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.facts b{font-size:15px;color:var(--slate)}
+.facts .save b{color:var(--good)}
+.result .say{font-size:14.5px;color:var(--ink);white-space:pre-line}
+.result .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.result .note{font-size:13px;color:var(--muted)}
+.result.plain{border-color:var(--teal-line)}
+.full{margin-top:8px} .full summary{cursor:pointer;font-size:13px;color:var(--teal-dark);font-weight:600}
+.holdform{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:grid;gap:8px}
+.holdform label{font-size:14px;color:var(--ink)}
+.holdform .row{display:flex;flex-wrap:wrap;gap:8px}
+.holdform input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:inherit;font-size:15px}
+.holdform input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.holdform .err{color:var(--bad);font-size:13px}
+.result.plain .hd{color:var(--teal-dark)}
+.voucher{border:2px solid var(--good);border-radius:14px;padding:18px;background:#fff;animation:in .35s ease both}
+.voucher .hd{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--good);margin-bottom:6px}
+.voucher h3{font-size:19px}
+.voucher dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:12px 0 0;font-size:14px}
+.voucher dt{color:var(--muted)} .voucher dd{margin:0;font-weight:600;color:var(--slate)}
+.voucher .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.mode{font-size:12.5px;color:var(--muted);margin-top:10px}
+.again{margin-top:16px;text-align:center}
+
+/* why + dev */
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cmp .card h3{margin-bottom:8px}
-.cmp ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink)}
+.cmp .c{border:1px solid var(--line);border-radius:12px;padding:16px}
+.cmp h3{margin-bottom:8px}
+.cmp ul{margin:0;padding-left:18px;font-size:14px}
 .cmp li{margin:4px 0}
 .cmp .old{background:var(--sunk)}
 .cmp .new{border-color:var(--teal-line);background:var(--teal-soft)}
-.next{margin-top:12px;border-left:4px solid var(--teal);padding:10px 14px;background:#fff;font-size:14.5px}
-
-/* connect */
+.next{margin-top:12px;border-left:4px solid var(--teal);padding:10px 14px;font-size:14.5px;background:#fff}
+.dev{border:1px solid var(--line);border-radius:12px;background:#fff}
+.dev .dh{padding:16px 18px 10px}
+.dev .dh h2{font-size:18px}
+.dev .in{padding:0 18px 18px}
+.keynote{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.keynote b{color:var(--gold)}
 .url{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 12px;background:var(--sunk)}
-.url code{font-family:var(--code);font-size:13.5px;flex:1;overflow-wrap:anywhere;color:var(--slate)}
+.url code{font-family:var(--code);font-size:13px;flex:1;overflow-wrap:anywhere;color:var(--slate)}
 .url .btn{padding:7px 14px;font-size:13px}
-.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:14px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:14px}
 .tool{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted)}
 .tool b{display:block;font-family:var(--code);font-size:13px;color:var(--slate);margin-bottom:2px}
-.tool .ro{font-size:11px;font-weight:700;color:var(--good);margin-left:6px;font-family:var(--font)}
+.tool .ro{font-size:11px;font-weight:700;margin-left:6px;font-family:var(--font)}
 pre.curl{margin:12px 0 0;font-family:var(--code);font-size:12px;background:#0F2530;color:#D7E7EE;border-radius:8px;padding:12px 14px;overflow:auto;white-space:pre-wrap;word-break:break-all}
 footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 @media (max-width:720px){
-  .parties{grid-template-columns:1fr}
-  .pipe{min-height:34px}
-  .pipe .line{transform:none}
-  .cmp{grid-template-columns:1fr}
-  .msg{max-width:100%}
+  .how,.cmp{grid-template-columns:1fr}
+  .how{gap:8px}
+  .how div{padding:10px 14px}
+  .how p{margin-top:2px}
+  .trips{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  .b{max-width:100%}
+  .sub{margin-left:0}
+  .steps{top:0;border-radius:0 0 12px 12px}
 }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -161,76 +219,80 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
     <a class="back" href="/">← Syed Sarfaraz Ahmed</a>
   </div>
 
-  <div class="eyebrow">Prototype · Agentic hotel distribution</div>
-  <h1>A hotel supplier that AI agents can book through MCP</h1>
-  <p class="lead">Nuvo Bedbank, a fictional B2B hotel wholesaler, puts its hotel API behind an MCP server. Safar, a travel agency's AI agent, finds a room, negotiates with the supplier's pricing agent and holds it. The traveller approves, and Safar confirms the booking. Neither side builds a custom integration.</p>
-  <ol class="flow" aria-label="Booking flow"><li>Search</li><li>Rates</li><li>Negotiate</li><li>Recheck</li><li>Hold</li><li class="you">Traveller approves</li><li>Confirm</li></ol>
+  <div class="eyebrow">Prototype · AI agents booking hotels</div>
+  <h1>Watch an AI travel agent book a hotel, start to finish</h1>
+  <p class="lead">You play the traveller. <b>Safar</b>, a travel agency's AI agent, books a room from <b>Nuvo Bedbank</b>, a hotel supplier, by talking to the supplier's system directly. It searches, compares, asks for a better price and holds the room. You approve, and the booking is confirmed.</p>
 
-  <div class="parties" aria-label="Who is talking">
-    <div class="party buyer">
-      <div class="who"><span class="av b">S</span>Safar Travel · buyer agent</div>
-      <p>A travel agency's AI agent working for a traveller. It knows nothing about the supplier until it connects.</p>
-    </div>
-    <div class="pipe"><span class="line">JSON-RPC · MCP</span></div>
-    <div class="party supplier">
-      <div class="who"><span class="av s">N</span>Nuvo Bedbank · supplier</div>
-      <p>An MCP server over the hotel API, with 8 tools from search to confirmed booking, and a pricing agent that accepts, counters or declines offers.</p>
-    </div>
+  <div class="how" aria-label="How it works">
+    <div class="you"><b><i>1</i>You ask</b><p>Pick a trip below, or write your own request.</p></div>
+    <div class="ag"><b><i>2</i>The agents talk</b><p>Safar searches Nuvo's hotels, negotiates the rate and holds the best room.</p></div>
+    <div class="ok"><b><i>3</i>You approve</b><p>One click confirms the booking, and the voucher is ready to download.</p></div>
   </div>
+  <p class="mcpnote"><b>How do they connect?</b> Through MCP (Model Context Protocol), a standard way for an AI agent to use another company's system. The supplier sets it up once, and any AI agent can book with it. Everything here is fictional: no real hotels, bookings or payments.</p>
 
-  <section class="step" aria-labelledby="s1">
-    <div class="sh"><span class="n">1</span><h2 id="s1">Give the buyer agent a brief</h2></div>
-    <div class="card">
-      <div class="chips" id="chips" role="group" aria-label="Example briefs"></div>
-      <label class="muted" for="brief">Traveller's request</label>
+  <section aria-labelledby="s1">
+    <div class="sh"><span class="n">1</span><h2 id="s1">Pick a trip</h2></div>
+    <p class="sub">Each one is a request from a traveller to Safar.</p>
+    <div class="trips" id="trips"></div>
+    <div class="own" id="own">
+      <label for="brief"><b>Your request to Safar</b><span>Pick a trip above to fill this in, or write your own. Cities: Dubai, Abu Dhabi, Riyadh, Jeddah, Makkah.</span></label>
       <textarea id="brief" maxlength="600"></textarea>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" id="run">Run the agents</button>
-        <span class="muted" id="status" aria-live="polite"></span>
-      </div>
+    </div>
+    <div class="go">
+      <button class="btn big" id="run">Send to Safar</button>
+      <span class="small" id="hint">Takes about 15 to 30 seconds.</span>
     </div>
   </section>
 
-  <section class="step" aria-labelledby="s2">
-    <div class="sh"><span class="n">2</span><h2 id="s2">Watch the agents talk over MCP</h2></div>
-    <div class="counter" id="counter" hidden></div>
-    <div class="tl" id="tl" style="margin-top:12px"><div class="empty">Run a brief to see each MCP request and the supplier's reply.</div></div>
+  <section class="watch techon" id="watch" aria-labelledby="s2" hidden>
+    <div class="sh"><span class="n">2</span><h2 id="s2">Watch Safar work with the supplier</h2></div>
+    <p class="sub">Safar's messages are on the left (teal). The supplier's system replies on the right, with the MCP call behind each step.</p>
+    <ol class="steps" id="steps" aria-label="Booking progress">
+      <li data-k="search">Search</li><li data-k="rates">Rates</li><li data-k="offer">Negotiate</li><li data-k="recheck">Recheck</li><li data-k="hold">Hold</li><li data-k="approve" class="you">Your approval</li><li data-k="confirm" class="fin">Confirmed</li>
+    </ol>
+    <div class="bar">
+      <span class="status" id="status" aria-live="polite"></span>
+
+    </div>
+    <div class="tl" id="tl"></div>
   </section>
 
-  <section class="step" aria-labelledby="s3">
-    <div class="sh"><span class="n">3</span><h2 id="s3">Why this matters for distribution</h2></div>
+  <section aria-labelledby="s3">
+    <div class="sh"><h2 id="s3">Why this matters for hotel distribution</h2></div>
+    <p class="sub">Today every travel seller needs a custom connection to every supplier. MCP changes that.</p>
     <div class="cmp">
-      <div class="card old">
-        <h3>Classic API connection</h3>
+      <div class="c old">
+        <h3>Today: a custom API connection</h3>
         <ul>
-          <li>Partner gets credentials and reads the API docs</li>
+          <li>Each partner gets credentials and reads the API docs</li>
           <li>Maps hotel, room and board codes</li>
-          <li>Builds search, rates, recheck and book flows</li>
-          <li>Certification before going live, for every new partner</li>
+          <li>Builds search, rates, recheck and booking flows</li>
+          <li>Goes through certification, for every new partner</li>
         </ul>
       </div>
-      <div class="card new">
-        <h3>MCP connection</h3>
+      <div class="c new">
+        <h3>With MCP: one connection for any agent</h3>
         <ul>
-          <li>Partner points its agent at one URL</li>
-          <li>The agent discovers the tools and their inputs with <code>tools/list</code></li>
-          <li>Works with any MCP client: Claude, ChatGPT or an agency's own agent</li>
-          <li>Covers the full flow, from search to confirmed booking and cancellation</li>
-          <li>The supplier keeps its existing API; MCP is a thin layer on top</li>
+          <li>A partner points its AI agent at one URL</li>
+          <li>The agent discovers what it can do on its own</li>
+          <li>Works with Claude, ChatGPT or an agency's own agent</li>
+          <li>Covers search to confirmed booking, on top of the existing API</li>
         </ul>
       </div>
     </div>
-    <p class="next"><b>What comes next:</b> suppliers run their own agents for pricing and availability, so buyer agents negotiate with supplier agents instead of only calling endpoints. The <code>request_offer</code> step above is a small version of that.</p>
+    <p class="next"><b>What comes next:</b> suppliers run their own agents for pricing and availability, so a buyer's agent negotiates with the supplier's agent. The "Negotiate" step above is a small version of that.</p>
   </section>
 
-  <section class="step" aria-labelledby="s4">
-    <div class="sh"><span class="n">4</span><h2 id="s4">Connect your own agent</h2></div>
-    <div class="card">
-      <div class="keynote"><span>🔑</span><span><b>Access by key.</b> The server needs an access key, and every caller is rate-limited, to keep bots out. To try it with your own agent, <a href="https://www.linkedin.com/in/syed2017/" target="_blank" rel="noopener">message me on LinkedIn</a> or <a href="mailto:sarfarazfresh@gmail.com?subject=Hotel%20MCP%20access%20key">email me</a> for a key.</span></div>
-      <p class="muted" style="margin-bottom:10px">This is a live MCP server (Streamable HTTP). Add the URL with your key as a remote MCP server or custom connector in any MCP client, or send the key as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
-      <div class="url"><code id="mcpUrl"></code><button class="btn ghost" id="copy">Copy</button></div>
-      <div class="tools" id="tools"><div class="muted">Loading tools from the server…</div></div>
-      <pre class="curl" id="curl"></pre>
+  <section aria-label="For developers">
+    <div class="dev" id="dev">
+      <div class="dh"><h2>For developers: connect your own agent</h2></div>
+      <div class="in">
+        <div class="keynote"><span>🔑</span><span><b>Access by key.</b> The server needs an access key, and every caller is rate-limited, to keep bots out. To try it with your own agent, <a href="https://www.linkedin.com/in/syed2017/" target="_blank" rel="noopener">message me on LinkedIn</a> or <a href="mailto:sarfarazfresh@gmail.com?subject=Hotel%20MCP%20access%20key">email me</a> for a key.</span></div>
+        <p class="muted" style="margin-bottom:10px">A live MCP server (Streamable HTTP). Add the URL with your key as a remote MCP server or custom connector in any MCP client, or send the key as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
+        <div class="url"><code id="mcpUrl"></code><button class="btn ghost" id="copy" type="button">Copy</button></div>
+        <div class="tools" id="tools"><div class="muted">Loading tools…</div></div>
+        <pre class="curl" id="curl"></pre>
+      </div>
     </div>
   </section>
 
@@ -242,117 +304,279 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const day = n => { const d = new Date(Date.now() + n * 864e5); return d.getUTCDate() + ' ' + d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }); };
 const aed = n => 'AED ' + Number(n).toLocaleString('en-US');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const BRIEFS = [
-  { label: 'Dubai Marina, 5 nights', text: `Find a 4-star in Dubai Marina for 2 adults, 5 nights from ${day(40)}, under AED 600 a night with free cancellation. Ask the supplier for a better rate, then hold it for Ahmed Khan.` },
-  { label: 'Jeddah family trip', text: `Family of 4 to Jeddah, 3 nights from ${day(25)}, breakfast included. Get the best deal and hold it for Fatima Noor.` },
-  { label: 'Umrah in Makkah', text: `Umrah trip to Makkah for a family of 4, 4 nights from ${day(50)}, walking distance to the Haram with breakfast. Ask the supplier for a better rate and hold it for Yusuf Rahman.` },
-  { label: 'Riyadh business trip', text: `Business trip to Riyadh, 2 nights in Olaya from ${day(10)} for 1 adult. Just show me the best option, don't hold anything yet.` }
+// ---------- 1. pick a trip ----------
+const TRIPS = [
+  { ic: '🌊', title: 'Dubai Marina getaway', meta: '2 adults · 5 nights · under AED 600 a night', text: `Find a 4-star in Dubai Marina for 2 adults, 5 nights from ${day(40)}, under AED 600 a night with free cancellation. Ask the supplier for a better rate, then hold it for Ahmed Khan.` },
+  { ic: '🕋', title: 'Umrah in Makkah', meta: 'Family of 4 · 4 nights · walk to the Haram', text: `Umrah trip to Makkah for a family of 4, 4 nights from ${day(50)}, walking distance to the Haram with breakfast. Ask the supplier for a better rate and hold it for Yusuf Rahman.` },
+  { ic: '🏖️', title: 'Jeddah family trip', meta: 'Family of 4 · 3 nights · breakfast', text: `Family of 4 to Jeddah, 3 nights from ${day(25)}, breakfast included. Get the best deal and hold it for Fatima Noor.` },
+  { ic: '💼', title: 'Riyadh business trip', meta: '1 adult · 2 nights · just show options', text: `Business trip to Riyadh, 2 nights in Olaya from ${day(10)} for 1 adult. Just show me the best option, don't hold anything yet.` }
 ];
-const chips = $('#chips');
-BRIEFS.forEach((b, i) => {
-  const c = document.createElement('button'); c.className = 'chip' + (i ? '' : ' on'); c.type = 'button'; c.textContent = b.label;
-  c.onclick = () => { $('#brief').value = b.text; chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); };
-  chips.appendChild(c);
+const trips = $('#trips'), brief = $('#brief');
+function choose(i) {
+  [...trips.children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+  if (i >= 0) brief.value = TRIPS[i].text;
+  showReq();
+}
+function showReq() {}
+TRIPS.forEach((t, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'trip'; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<span class="ic" aria-hidden="true">${t.ic}</span><b>${esc(t.title)}</b><span>${esc(t.meta)}</span>`;
+  b.onclick = () => choose(i);
+  trips.appendChild(b);
 });
-$('#brief').value = BRIEFS[0].text;
-$('#brief').addEventListener('input', () => chips.querySelectorAll('.chip').forEach(x => x.classList.remove('on')));
+choose(0);
+brief.addEventListener('input', () => { [...trips.children].forEach(b => b.setAttribute('aria-pressed', 'false')); showReq(); });
 
-// Shorten long tokens in the raw JSON so it stays readable.
+// ---------- 2. progress + conversation ----------
+const STEP_OF = { search_hotels: 'search', get_rates: 'rates', request_offer: 'offer', check_availability: 'recheck', hold_booking: 'hold', confirm_booking: 'confirm' };
+const ORDER = ['search', 'rates', 'offer', 'recheck', 'hold', 'approve', 'confirm'];
+const stepEl = k => document.querySelector(`#steps li[data-k="${k}"]`);
+function resetSteps() { document.querySelectorAll('#steps li').forEach(li => li.className = li.dataset.k === 'approve' ? 'you' : li.dataset.k === 'confirm' ? 'fin' : ''); }
+function setNow(k) {
+  document.querySelectorAll('#steps li.now').forEach(li => li.classList.remove('now'));
+  if (k) { const el = stepEl(k); el.classList.remove('skip'); if (!el.classList.contains('done')) el.classList.add('now'); }
+}
+function markDone(k) {
+  const i = ORDER.indexOf(k);
+  ORDER.slice(0, i).forEach(p => { const el = stepEl(p); if (!el.classList.contains('done')) el.classList.add('skip'); });
+  const el = stepEl(k); el.classList.remove('now', 'skip'); el.classList.add('done');
+  const next = ORDER[i + 1]; if (next) setNow(next);
+}
+
+const TOOL_LABEL = { search_hotels: 'Search hotels', get_rates: 'Get room rates', check_availability: 'Recheck the rate', request_offer: 'Ask for a better price', hold_booking: 'Hold the room', confirm_booking: 'Confirm the booking', cancel_booking: 'Cancel', get_booking: 'Look up booking' };
 const pretty = o => JSON.stringify(o, (k, v) => typeof v === 'string' && v.length > 64 ? v.slice(0, 28) + '…' + v.slice(-10) : v, 2);
 const shortArgs = a => Object.entries(a || {}).map(([k, v]) => `${k}: ${typeof v === 'string' && v.length > 24 ? v.slice(0, 14) + '…' : v}`).join(', ');
 
-function summary(step) {
-  const r = step.response || {};
-  if (r.error) return { cls: 'err', html: `<span class="pill bad">Error</span>${esc(r.error.message)}` };
-  if (step.method === 'initialize') return { html: `Connected to <b>${esc(r.result.serverInfo.title || r.result.serverInfo.name)}</b>, protocol ${esc(r.result.protocolVersion)}` };
-  if (step.method === 'tools/list') return { html: `Supplier offers <b>${r.result.tools.length} tools</b>: ${r.result.tools.map(t => esc(t.name)).join(', ')}` };
-  const res = r.result || {};
-  if (res.isError) return { cls: 'err', html: `<span class="pill bad">Refused</span>${esc((res.content || [])[0]?.text)}` };
+function supplierSays(step) {
+  const r = step.response || {}, res = r.result || {};
+  if (r.error) return { err: true, html: `<span class="pill bad">Error</span>${esc(r.error.message)}` };
+  if (res.isError) return { err: true, html: `<span class="pill bad">Not possible</span>${esc((res.content || [])[0]?.text)}` };
   const d = res.structuredContent || {};
   switch (step.tool) {
     case 'search_hotels':
-      if (!d.results.length) return { html: 'No hotels matched.' };
-      return { html: `<b>${d.results.length} hotels</b> with rooms for all ${d.nights} nights<div class="hotels">${d.results.slice(0, 5).map(h => `<div><span>${esc(h.name)} · ${h.stars}★ · ${h.guest_score}</span><span>${aed(h.from_per_night)}/night</span></div>`).join('')}</div>` };
+      if (!d.results.length) return { html: 'No hotels match those filters.' };
+      return { html: `<b>${d.results.length} hotel${d.results.length > 1 ? 's' : ''}</b> available for all ${d.nights} nights:<div class="rows">${d.results.slice(0, 5).map(h => `<div><span>${esc(h.name)} · ${h.stars}★ · score ${h.guest_score}</span><span>${aed(h.from_per_night)}/night</span></div>`).join('')}</div>` };
     case 'get_rates':
-      return { html: `<b>${d.rates.length} rate${d.rates.length === 1 ? '' : 's'}</b> at ${esc(d.name)}<div class="hotels">${d.rates.map(x => `<div><span>${esc(x.room)} · ${esc(x.board)} · ${esc(x.cancellation)}</span><span>${aed(x.total)}</span></div>`).join('')}</div>` };
+      return { html: `<b>${d.rates.length} room option${d.rates.length === 1 ? '' : 's'}</b> at ${esc(d.name)}:<div class="rows">${d.rates.map(x => `<div><span>${esc(x.room)} · ${esc(x.board)} · ${esc(x.cancellation)}</span><span>${aed(x.total)}</span></div>`).join('')}</div>` };
     case 'request_offer': {
-      const pill = d.decision === 'accepted' ? 'good' : d.decision === 'declined' ? 'bad' : 'gold';
-      const word = { accepted: 'Accepted', counter: 'Counter-offer', offer: 'Offer', declined: 'Declined' }[d.decision] || d.decision;
-      return { html: `<span class="pill ${pill}">Pricing agent: ${word}</span>${d.decision === 'declined' ? esc(d.reason) : `<b>${aed(d.total)}</b> instead of ${aed(d.original_total)} (−${d.discount_pct}%). ${esc(d.reason)}`}` };
+      if (d.decision === 'declined') return { html: `<span class="pill bad">Price stays</span>${esc(d.reason)}` };
+      const word = d.decision === 'accepted' ? 'Offer accepted' : 'Counter-offer';
+      return { html: `<span class="pill good">${word}</span><b>${aed(d.total)}</b> instead of ${aed(d.original_total)}, a saving of ${aed(d.original_total - d.total)}.` };
     }
     case 'check_availability':
-      return { html: `<span class="pill good">Still available</span><b>${aed(d.total)}</b>, ${d.rooms_left} rooms left${d.price_changed ? ' · price changed' : ''}` };
+      return { html: `<span class="pill good">Still available</span>${aed(d.total)}, ${d.rooms_left} rooms left${d.price_changed ? ' (price changed)' : ''}.` };
     case 'hold_booking':
-      return { html: `<span class="pill good">Held</span><b>${esc(d.short_ref)}</b> for ${esc(d.lead_guest)} · ${aed(d.total)} · hold expires in 30 min` };
+      return { html: `<span class="pill gold">Held for 30 minutes</span>Reference <b>${esc(d.short_ref)}</b> for ${esc(d.lead_guest)}, ${aed(d.total)}.` };
     case 'confirm_booking':
-      return { html: `<span class="pill good">Confirmed</span>Supplier <b>${esc(d.supplier_confirmation)}</b> · hotel <b>${esc(d.hotel_confirmation)}</b> · ${aed(d.total)} on agency credit` };
-    case 'cancel_booking':
-      return { html: `<span class="pill bad">Cancelled</span>${d.fee ? 'Fee ' + aed(d.fee) : 'No fee'}` };
-    case 'get_booking':
-      return { html: `<b>${esc(d.short_ref)}</b> · ${esc(d.status)}` };
+      return { html: `<span class="pill good">Confirmed</span>Supplier ref <b>${esc(d.supplier_confirmation)}</b>, hotel ref <b>${esc(d.hotel_confirmation)}</b>. ${aed(d.total)} charged to the agency's account.` };
   }
-  return { html: 'Done' };
+  return { html: 'Done.' };
 }
 
-function rpcCard(step) {
-  const s = summary(step);
-  const p = step.request.params || {};
-  const m = step.method === 'tools/call' ? `tools/call <span style="color:var(--teal-dark)">${esc(step.tool)}</span> <small>${esc(shortArgs(p.arguments))}</small>` : esc(step.method);
-  const el = document.createElement('div'); el.className = 'rpc' + (s.cls ? ' ' + s.cls : '');
-  el.innerHTML = `<div class="req"><span class="tag out">Safar →</span><div class="m">${m}</div></div>
-    <div class="res"><span class="tag back">← Nuvo</span><div class="sum">${s.html}</div></div>
-    <details class="raw"><summary>Raw JSON-RPC request and response</summary><pre>${esc('// request\n' + pretty(step.request) + '\n\n// response\n' + pretty(step.response))}</pre></details>`;
+function bubbleAgent(text) {
+  const el = document.createElement('div'); el.className = 'b ag';
+  el.innerHTML = `<div class="who"><i>S</i>Safar · travel agent AI</div>${esc(text)}`;
+  return el;
+}
+function bubbleCall(step) {
+  const s = supplierSays(step), p = step.request.params || {};
+  const el = document.createElement('div'); el.className = 'b sup' + (s.err ? ' err' : '');
+  el.innerHTML = `<div class="who"><i>N</i>Nuvo Bedbank · ${esc(TOOL_LABEL[step.tool] || step.tool)}</div>${s.html}
+    <div class="tech"><div class="rpcline">tools/call <em>${esc(step.tool)}</em> ${esc(shortArgs(p.arguments))}</div>
+    <details class="raw"><summary>Raw MCP request and response</summary><pre>${esc('// request\n' + pretty(step.request) + '\n\n// response\n' + pretty(step.response))}</pre></details></div>`;
+  return el;
+}
+function sysLine(html, tech) { const el = document.createElement('div'); el.className = 'sys' + (tech ? ' tech' : ''); el.innerHTML = html; return el; }
+
+async function play(steps, tl) {
+  const init = steps.filter(s => s.type === 'rpc' && (s.method === 'initialize' || s.method === 'tools/list'));
+  if (init.length) {
+    const tools = init.find(s => s.method === 'tools/list');
+    const n = tools && tools.response.result ? tools.response.result.tools.length : 0;
+    const el = sysLine(`Safar connected to Nuvo Bedbank's MCP server and found <b>${n} things it can do</b>.`);
+    el.insertAdjacentHTML('beforeend', `<details class="raw tech"><summary>Raw initialize and tools/list</summary><pre>${esc(init.map(s => pretty(s.request) + '\n' + pretty(s.response)).join('\n\n'))}</pre></details>`);
+    tl.appendChild(el); await sleep(350);
+  }
+  for (const st of steps) {
+    if (st.type === 'rpc' && !st.tool) continue;
+    if (st.type === 'rpc') {
+      const k = STEP_OF[st.tool]; if (k) setNow(k);
+      await sleep(450);
+      tl.appendChild(bubbleCall(st));
+      if (k && !(st.response.result && st.response.result.isError)) markDone(k);
+    } else {
+      await sleep(400);
+      tl.appendChild(bubbleAgent(st.text));
+    }
+  }
+}
+
+// ---------- run ----------
+let running = false, timer = null;
+
+async function run() {
+  if (running) return;
+  const text = brief.value.trim();
+  if (text.length < 8) { $('#hint').textContent = 'Write a short request first.'; return; }
+  running = true;
+  const btn = $('#run'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Safar is working…';
+  const watch = $('#watch'); watch.hidden = false; resetSteps(); setNow('search');
+  const tl = $('#tl'); tl.innerHTML = '';
+  tl.appendChild(sysLine(`<b>You:</b> ${esc(text)}`));
+  watch.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const status = $('#status'), t0 = Date.now();
+  const tick = () => { status.innerHTML = `<span class="spin"></span> Safar is working with the supplier · ${Math.round((Date.now() - t0) / 1000)}s`; };
+  tick(); timer = setInterval(tick, 1000);
+  let data;
+  try {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 58000);
+    const r = await fetch('/api/hotel-mcp?agent=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brief: text }), signal: ctrl.signal });
+    clearTimeout(t); data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Request failed');
+  } catch (e) {
+    clearInterval(timer); status.textContent = '';
+    tl.appendChild(sysLine(`Safar couldn't finish just now (${esc(e.message)}). Please try again in a minute.`));
+    btn.disabled = false; btn.textContent = 'Try again'; running = false; setNow(null); return;
+  }
+  clearInterval(timer);
+  status.textContent = 'Replaying what happened…';
+  await play(data.steps, tl);
+  status.textContent = data.held ? 'Waiting for your approval' : 'Safar has a recommendation';
+  await sleep(350);
+  tl.appendChild(resultCard(data));
+  btn.disabled = false; btn.textContent = 'Send to Safar'; running = false;
+}
+$('#run').onclick = run;
+
+function modeText(data) {
+  return data.mode === 'ai' ? `Safar ran on a live AI model (${esc(data.model)}), choosing each step itself.` : `Safar followed fixed steps this time${data.fallback ? ' because the AI model was busy' : ''}. The calls to the supplier are the same.`;
+}
+const okStep = (steps, name) => [...steps].reverse().find(s => s.tool === name && s.response.result && !s.response.result.isError);
+
+function resultCard(data) {
+  const hold = okStep(data.steps, 'hold_booking'), offer = okStep(data.steps, 'request_offer');
+  const o = offer && offer.response.result.structuredContent;
+  const saving = o && o.original_total && o.decision !== 'declined' ? o.original_total - o.total : 0;
+  if (hold) return approvalCard(hold.response.result.structuredContent, saving, data.held, modeText(data));
+
+  // No hold yet: find the rate Safar recommended (the one it rechecked, else the cheapest it priced).
+  const check = okStep(data.steps, 'check_availability'), rates = okStep(data.steps, 'get_rates');
+  const rd = rates && rates.response.result.structuredContent;
+  let rate = null;
+  if (check) {
+    const key = check.request.params.arguments.rate_key, c = check.response.result.structuredContent;
+    const fromRates = rd && rd.rates.find(x => x.rate_key === key);
+    const fromOffer = o && o.rate_key === key ? o : null;
+    const base = fromOffer || fromRates || {};
+    rate = { rate_key: key, hotel: c.hotel, room: c.room, board: base.board || '', total: c.total, cancellation: c.cancellation, check_in: base.check_in || (rd && rd.check_in), check_out: base.check_out || (rd && rd.check_out), nights: base.nights || (rd && rd.nights), adults: base.adults };
+  } else if (rd && rd.rates.length) {
+    const x = [...rd.rates].sort((a, b) => a.total - b.total)[0];
+    rate = { ...x };
+  }
+  const el = document.createElement('div');
+  el.className = 'result plain';
+  if (!rate) {
+    el.innerHTML = `<div class="hd">Safar's answer</div><p class="say">${esc(data.answer)}</p><p class="mode">${modeText(data)}</p>
+      <div class="acts"><a class="btn ghost" href="#s1">Try another trip</a></div>`;
+    setNow(null);
+    return el;
+  }
+  setNow('hold');
+  el.innerHTML = `<div class="hd">Safar's recommendation</div>
+    <h3>${esc(rate.hotel)}</h3><p class="small">${esc(rate.room)}${rate.board ? ' · ' + esc(rate.board) : ''}</p>
+    <div class="facts">
+      <div><small>Dates</small><b>${esc(rate.check_in)} → ${esc(rate.check_out)}</b></div>
+      <div><small>Total</small><b>${aed(rate.total)}</b></div>
+      ${saving ? `<div class="save"><small>Saved by negotiating</small><b>${aed(saving)}</b></div>` : `<div><small>Stay</small><b>${rate.nights} night${rate.nights > 1 ? 's' : ''}</b></div>`}
+    </div>
+    <p class="small">${esc(rate.cancellation)}</p>
+    <details class="full"><summary>Read Safar's full message</summary><p class="say" style="margin-top:6px">${esc(data.answer)}</p></details>
+    <form class="holdform" novalidate>
+      <label for="guest"><b>Want this room?</b> Tell Safar who the lead guest is, and it will hold the room for 30 minutes.</label>
+      <div class="row"><input id="guest" autocomplete="name" placeholder="Lead guest's full name, e.g. Sara Ali" maxlength="80" required>
+      <button class="btn gold" type="submit">Hold this room</button></div>
+      <span class="note err" aria-live="polite"></span>
+    </form>
+    <p class="mode">${modeText(data)}</p>`;
+  el.querySelector('form').onsubmit = e => { e.preventDefault(); holdRoom(rate, saving, el, data); };
   return el;
 }
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-let running = false;
-async function run() {
-  if (running) return;
-  const brief = $('#brief').value.trim();
-  if (brief.length < 8) { $('#status').textContent = 'Describe the stay first.'; return; }
-  running = true;
-  const btn = $('#run'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Agents working…';
-  $('#status').textContent = '';
-  const tl = $('#tl'); tl.innerHTML = '<div class="empty"><span class="spin"></span>  Safar is connecting to the supplier…</div>';
-  $('#counter').hidden = true;
-  let data;
+async function holdRoom(rate, saving, card, data) {
+  const input = card.querySelector('#guest'), err = card.querySelector('.err'), btn = card.querySelector('form button');
+  const guest = input.value.replace(/\s+/g, ' ').trim();
+  if (guest.split(' ').length < 2 || guest.length < 4) { err.textContent = "Enter the lead guest's first and last name."; input.focus(); return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Holding…'; err.textContent = '';
+  const status = $('#status'); status.innerHTML = '<span class="spin"></span> Safar is holding the room';
+  let d;
   try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 55000);
-    const r = await fetch('/api/hotel-mcp?agent=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brief }), signal: ctrl.signal });
-    clearTimeout(t);
-    data = await r.json();
-    if (!r.ok) throw new Error(data.error || 'Request failed');
-  } catch (e) {
-    tl.innerHTML = `<div class="empty">The agents could not run just now (${esc(e.message)}). Please try again.</div>`;
-    btn.disabled = false; btn.textContent = 'Run the agents'; running = false; return;
-  }
-  tl.innerHTML = '';
-  document.getElementById('s2').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  let calls = 0, ms = 0;
-  for (const st of data.steps) {
-    await sleep(st.type === 'rpc' ? 420 : 520);
-    if (st.type === 'rpc') { tl.appendChild(rpcCard(st)); calls++; ms += st.ms || 0; }
-    else { const m = document.createElement('div'); m.className = 'msg agent'; m.innerHTML = `<div class="by">Safar · thinking out loud</div>${esc(st.text)}`; tl.appendChild(m); }
-  }
-  await sleep(500);
-  const f = document.createElement('div'); f.className = 'final';
-  f.innerHTML = `<div class="by">Safar → traveller</div><p>${esc(data.answer)}</p>
-    <div class="mode">${data.mode === 'ai' ? `Live AI agent (${esc(data.model)}) choosing each tool call.` : `Guided agent: fixed steps over the same MCP calls${data.fallback ? ' (the AI model was not available just now)' : ''}.`}</div>`;
-  if (data.held) {
-    const ap = document.createElement('div'); ap.className = 'approve';
-    ap.innerHTML = `<span class="muted"><b>You are the traveller.</b> Approve ${aed(data.held.total)} and Safar confirms the booking with the supplier.</span><button class="btn" type="button">Approve and confirm booking</button>`;
-    ap.querySelector('button').onclick = () => approve(data.held, ap);
-    f.appendChild(ap);
-  }
-  tl.appendChild(f);
-  const c = $('#counter'); c.hidden = false;
-  c.innerHTML = `<span><b>${calls}</b> MCP messages</span><span><b>1</b> server URL</span><span><b>0</b> partner-specific code</span>`;
-  window.__calls = calls;
-  btn.disabled = false; btn.textContent = 'Run again'; running = false;
+    const r = await fetch('/api/hotel-mcp?agent=hold', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rate_key: rate.rate_key, lead_guest: guest }) });
+    d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed');
+  } catch (e) { btn.disabled = false; btn.textContent = 'Hold this room'; err.textContent = e.message; status.textContent = ''; return; }
+  card.querySelector('form').outerHTML = `<div class="acts"><span class="pill gold">Lead guest: ${esc(guest)}</span></div>`;
+  const tl = $('#tl');
+  await play(d.steps, tl);
+  await sleep(300);
+  if (!d.ok) { tl.appendChild(sysLine(esc(d.answer) + ' <a href="#s1">Try again</a>')); status.textContent = 'Not held'; return; }
+  status.textContent = 'Waiting for your approval';
+  const a = approvalCard(d.hold, saving, d.held, '');
+  tl.appendChild(a);
+  a.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-$('#run').onclick = run;
+
+function approvalCard(h, saving, held, mode) {
+  const el = document.createElement('div');
+  el.className = 'result';
+  el.innerHTML = `<div class="hd">Your approval is needed</div>
+    <h3>${esc(h.hotel)}</h3><p class="small">${esc(h.room)} · ${esc(h.board)} · for ${esc(h.lead_guest)}</p>
+    <div class="facts">
+      <div><small>Dates</small><b>${esc(h.check_in)} → ${esc(h.check_out)}</b></div>
+      <div><small>Total</small><b>${aed(h.total)}</b></div>
+      ${saving ? `<div class="save"><small>Saved by negotiating</small><b>${aed(saving)}</b></div>` : `<div><small>Stay</small><b>${h.nights} night${h.nights > 1 ? 's' : ''} · ${h.adults} adult${h.adults > 1 ? 's' : ''}</b></div>`}
+    </div>
+    <p class="small">${esc(h.cancellation)} · held until ${new Date(h.hold_expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ref ${esc(h.short_ref)}</p>
+    <div class="acts"><button class="btn gold big" type="button">Approve and book</button><span class="note">You're the traveller. Nothing real is booked or charged.</span></div>
+    ${mode ? `<p class="mode">${mode}</p>` : ''}`;
+  setNow('approve');
+  el.querySelector('.acts button').onclick = () => approve(held, el);
+  return el;
+}
+
+async function approve(held, card) {
+  const btn = card.querySelector('.acts button'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Booking…';
+  markDone('approve');
+  const status = $('#status'); status.innerHTML = '<span class="spin"></span> Safar is confirming with the supplier';
+  let d;
+  try {
+    const r = await fetch('/api/hotel-mcp?agent=confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ booking_ref: held.booking_ref }) });
+    d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed');
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Try again'; status.textContent = 'Could not confirm: ' + e.message; return;
+  }
+  card.querySelector('.acts').innerHTML = '<span class="pill good">Approved</span><span class="note">You approved this booking.</span>';
+  const tl = $('#tl');
+  await play(d.steps, tl);
+  await sleep(350);
+  if (!d.ok) { tl.appendChild(sysLine(esc(d.answer))); status.textContent = 'Not confirmed'; return; }
+  status.textContent = 'Booking confirmed';
+  const c = d.confirmation;
+  const v = document.createElement('div'); v.className = 'voucher';
+  v.innerHTML = `<div class="hd">✓ Booking confirmed</div><h3>${esc(c.hotel)}</h3><p class="small">${esc(c.address_area)}</p>
+    <dl><dt>Room</dt><dd>${esc(c.room)} · ${esc(c.board)}</dd>
+    <dt>Stay</dt><dd>${esc(c.check_in)} to ${esc(c.check_out)} · ${c.adults} adult${c.adults > 1 ? 's' : ''}</dd>
+    <dt>Lead guest</dt><dd>${esc(c.lead_guest)}</dd>
+    <dt>Hotel ref</dt><dd>${esc(c.hotel_confirmation)}</dd><dt>Supplier ref</dt><dd>${esc(c.supplier_confirmation)}</dd>
+    <dt>Total</dt><dd>${aed(c.total)} · charged to the agency's account (demo)</dd><dt>Cancellation</dt><dd>${esc(c.cancellation)}</dd></dl>
+    <div class="acts"><button class="btn" type="button" data-pdf>Download voucher (PDF)</button><button class="btn ghost" type="button" data-copy>Copy details</button><span class="note hint" aria-live="polite"></span></div>`;
+  wireVoucher(v, c);
+  tl.appendChild(v);
+  const again = document.createElement('div'); again.className = 'again';
+  again.innerHTML = '<a href="#s1">Try another trip ↑</a>';
+  tl.appendChild(again);
+  v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 function voucherText(c) {
   return [
@@ -368,6 +592,7 @@ function voucherText(c) {
     'This is a demo: the hotel, booking and payment are fictional.'
   ].join('\n');
 }
+
 // jsPDF (MIT, vendor/jspdf.umd.min.js) is loaded only when someone downloads a voucher.
 let pdfLib = null;
 function loadPdf() {
@@ -435,56 +660,27 @@ function wireVoucher(v, c) {
   pdfBtn.onclick = async () => {
     pdfBtn.disabled = true; const label = pdfBtn.textContent; pdfBtn.innerHTML = '<span class="spin"></span> Making PDF…';
     try { await voucherPdf(c); hint.textContent = `Downloaded "Voucher ${c.hotel_confirmation}.pdf".`; }
-    catch (e) { hint.textContent = 'Could not make the PDF just now. Use Copy voucher instead.'; }
+    catch (e) { hint.textContent = 'Could not make the PDF just now. Use Copy details instead.'; }
     pdfBtn.disabled = false; pdfBtn.textContent = label;
   };
   v.querySelector('[data-copy]').onclick = async () => {
-    try { await navigator.clipboard.writeText(voucherText(c)); hint.textContent = 'Voucher copied. Paste it into any email or message.'; }
-    catch { hint.textContent = 'Copy is blocked in this browser. Select the voucher text above instead.'; }
+    try { await navigator.clipboard.writeText(voucherText(c)); hint.textContent = 'Copied. Paste it into any email or message.'; }
+    catch { hint.textContent = 'Copy is blocked in this browser.'; }
   };
 }
 
-async function approve(held, box) {
-  const btn = box.querySelector('button'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Confirming…';
-  let d;
-  try {
-    const r = await fetch('/api/hotel-mcp?agent=confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ booking_ref: held.booking_ref }) });
-    d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed');
-  } catch (e) { btn.disabled = false; btn.textContent = 'Try again'; box.querySelector('.muted').textContent = 'Could not confirm just now: ' + e.message; return; }
-  box.remove();
-  const tl = $('#tl');
-  for (const st of d.steps) {
-    await sleep(400);
-    if (st.type === 'rpc') tl.appendChild(rpcCard(st));
-    else { const m = document.createElement('div'); m.className = 'msg agent'; m.innerHTML = `<div class="by">Safar · thinking out loud</div>${esc(st.text)}`; tl.appendChild(m); }
-  }
-  await sleep(400);
-  const v = document.createElement('div');
-  if (d.ok) {
-    const c = d.confirmation;
-    v.className = 'voucher';
-    v.innerHTML = `<div class="by">Booking confirmed · demo voucher</div><p>${esc(d.answer)}</p><dl>
-      <dt>Hotel</dt><dd>${esc(c.hotel)}, ${esc(c.address_area)}</dd><dt>Room</dt><dd>${esc(c.room)} · ${esc(c.board)}</dd>
-      <dt>Stay</dt><dd>${esc(c.check_in)} to ${esc(c.check_out)} · ${c.adults} adult${c.adults > 1 ? 's' : ''}</dd><dt>Lead guest</dt><dd>${esc(c.lead_guest)}</dd>
-      <dt>Supplier ref</dt><dd>${esc(c.supplier_confirmation)}</dd><dt>Hotel ref</dt><dd>${esc(c.hotel_confirmation)}</dd>
-      <dt>Total</dt><dd>${aed(c.total)} · ${esc(c.payment)}</dd><dt>Policy</dt><dd>${esc(c.cancellation)}</dd></dl>
-      <div class="send"><button class="btn" type="button" data-pdf>Download voucher (PDF)</button><button class="btn ghost" type="button" data-copy>Copy voucher</button>
-        <span class="hint" aria-live="polite">The PDF is made in your browser. Nothing is sent anywhere.</span></div>`;
-    wireVoucher(v, c);
-  } else { v.className = 'final'; v.innerHTML = `<div class="by">Safar → traveller</div><p>${esc(d.answer)}</p>`; }
-  tl.appendChild(v);
-  const c = $('#counter'); c.innerHTML = `<span><b>${(window.__calls || 0) + 1}</b> MCP messages</span><span><b>1</b> server URL</span><span><b>0</b> partner-specific code</span>`;
-}
-
-// Connect section: read the tools straight from the live server.
+// ---------- developers ----------
 const url = location.origin + '/api/hotel-mcp?key=YOUR_KEY';
 $('#mcpUrl').textContent = url;
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy', 1500); } catch {} };
 $('#curl').textContent = `curl -s ${location.origin}/api/hotel-mcp \\\n  -H 'authorization: Bearer YOUR_KEY' \\\n  -H 'content-type: application/json' \\\n  -H 'accept: application/json, text/event-stream' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
-fetch('/api/hotel-mcp?agent=tools')
-  .then(r => r.json()).then(j => {
-    $('#tools').innerHTML = j.tools.map(t => `<div class="tool"><b>${esc(t.name)}${t.annotations?.readOnlyHint ? '<span class="ro">read-only</span>' : t.annotations?.destructiveHint ? '<span class="ro" style="color:var(--bad)">changes booking</span>' : '<span class="ro" style="color:var(--gold)">writes</span>'}</b>${esc(t.description.split('. ')[0].replace(/\.$/, ''))}.</div>`).join('');
-  }).catch(() => { $('#tools').innerHTML = '<div class="muted">Could not reach the server.</div>'; });
+fetch('/api/hotel-mcp?agent=tools').then(r => r.json()).then(j => {
+  $('#tools').innerHTML = j.tools.map(t => {
+    const a = t.annotations || {};
+    const tag = a.readOnlyHint ? '<span class="ro" style="color:var(--good)">read-only</span>' : a.destructiveHint ? '<span class="ro" style="color:var(--bad)">changes booking</span>' : '<span class="ro" style="color:var(--gold)">writes</span>';
+    return `<div class="tool"><b>${esc(t.name)}${tag}</b>${esc(t.description.split('. ')[0].replace(/\.$/, ''))}.</div>`;
+  }).join('');
+}).catch(() => { $('#tools').innerHTML = '<div class="muted">Could not load the tools.</div>'; });
 </script>
 </body>
 </html>
