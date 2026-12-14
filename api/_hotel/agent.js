@@ -98,8 +98,13 @@ async function runWith(pv, brief, log, deadline) {
     const m = data?.choices?.[0]?.message; if (!m) return null;
     const calls = m.tool_calls || [];
     // Reasoning models (K2) need their thinking sent back with each earlier assistant turn.
-    const asst = { role: 'assistant', content: m.content || '' };
-    for (const k of ['reasoning_content', 'reasoning', 'thinking', 'reasoning_details']) if (m[k] != null) asst[k] = m[k];
+    // K2 requires every earlier assistant turn to carry reasoning_content, replayed verbatim
+    // (https://docs.ifm.ai/#/multi-turn); it may also return thinking inside <think> tags.
+    const raw = String(m.content || '');
+    const think = raw.match(/<think>([\s\S]*?)<\/think>/i);
+    const asst = { role: 'assistant', content: raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim() };
+    if (pv.name === 'K2') asst.reasoning_content = m.reasoning_content ?? m.reasoning ?? (think ? think[1].trim() : '');
+    else for (const k of ['reasoning_content', 'reasoning']) if (m[k] != null) asst[k] = m[k];
     if (!calls.length) {
       const answer = clean(String(m.content || '').replace(/<\/?answer>/gi, ''));
       const used = name => s.steps.some(x => x.tool === name);
