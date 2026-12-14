@@ -93,10 +93,13 @@ async function runWith(pv, brief, log, deadline) {
     if (left < 3000) { log.push(pv.name + ' budget'); return null; }
     const { status, data } = await post(pv.url, { authorization: `Bearer ${pv.key}` },
       { model: pv.model, messages, tools: OPENAI_TOOLS, tool_choice: 'auto', temperature: 0.2, max_tokens: 1200, ...pv.extra }, Math.min(CALL_MS, left));
-    log.push(`${pv.name} ${status}${status !== 200 ? ' ' + JSON.stringify(data).slice(0, 160) : ''}`);
+    log.push(`${pv.name} ${status}${status !== 200 ? ' ' + JSON.stringify(data).slice(0, 400) : ''}`);
     if (status !== 200) return null;
     const m = data?.choices?.[0]?.message; if (!m) return null;
     const calls = m.tool_calls || [];
+    // Reasoning models (K2) need their thinking sent back with each earlier assistant turn.
+    const asst = { role: 'assistant', content: m.content || '' };
+    for (const k of ['reasoning_content', 'reasoning', 'thinking', 'reasoning_details']) if (m[k] != null) asst[k] = m[k];
     if (!calls.length) {
       const answer = clean(String(m.content || '').replace(/<\/?answer>/gi, ''));
       const used = name => s.steps.some(x => x.tool === name);
@@ -104,14 +107,14 @@ async function runWith(pv, brief, log, deadline) {
       // Some models narrate the next step instead of calling it: nudge them on until the flow is done.
       if (!noResults && !used('check_availability') && !used('hold_booking') && nudges < 3) {
         nudges++; s.note('agent', answer);
-        messages.push({ role: 'assistant', content: m.content || '' }, { role: 'user', content: 'Continue: make the next tool call now. Write the final reply to the traveller only after check_availability (and hold_booking if they asked to hold).' });
+        messages.push(asst, { role: 'user', content: 'Continue: make the next tool call now. Write the final reply to the traveller only after check_availability (and hold_booking if they asked to hold).' });
         continue;
       }
       if (!answer || !used('search_hotels')) { log.push(pv.name + ' no tool use'); return null; }
       return { steps: s.steps, answer, mode: 'ai', model: pv.label };
     }
     s.note('agent', clean(m.content));
-    messages.push({ role: 'assistant', content: m.content || '', tool_calls: calls });
+    messages.push({ ...asst, tool_calls: calls });
     for (const c of calls.slice(0, 3)) {
       let args = {}; try { args = JSON.parse(c.function.arguments || '{}'); } catch {}
       const r = s.call(c.function.name, args);
