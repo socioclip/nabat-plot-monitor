@@ -11,7 +11,7 @@ const { handle, TOOLS, CITIES } = require('./server.js');
 const { HOTELS, CITY_ALIASES } = require('./data.js');
 
 const GROQ_MODEL = process.env.HOTEL_GROQ_MODEL || process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
-const BUDGET_MS = 45000, CALL_MS = 20000, MAX_STEPS = 9;
+const BUDGET_MS = 38000, CALL_MS = 15000, MAX_STEPS = 9;
 const DAY = 86400000;
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const n = v => Number(v).toLocaleString('en-US');
@@ -87,17 +87,19 @@ async function runWith(pv, brief, log, deadline) {
   s.send('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'safar-travel-agent', version: '1.0.0' } });
   s.send('tools/list');
   const messages = [{ role: 'system', content: systemPrompt() }, { role: 'user', content: brief }];
-  let nudges = 0, force = false;
   for (let i = 0; i < MAX_STEPS + 6; i++) {
     const left = deadline - Date.now();
     if (left < 3000) { log.push(pv.name + ' budget'); return null; }
+    // Until the rate has been rechecked, every turn must be a tool call: this stops models that
+    // announce a step in one turn and only call it in the next (twice the calls, twice the wait).
+    const used = name => s.steps.some(x => x.tool === name);
+    const force = !used('check_availability') && !used('hold_booking') && i < MAX_STEPS;
     const { status, data } = await post(pv.url, { authorization: `Bearer ${pv.key}` },
       { model: pv.model, messages, tools: OPENAI_TOOLS, tool_choice: force ? 'required' : 'auto', temperature: 0.2, max_tokens: 1200, ...pv.extra }, Math.min(CALL_MS, left));
     log.push(`${pv.name} ${status}${status !== 200 ? ' ' + JSON.stringify(data).slice(0, 400) : ''}`);
     if (status !== 200) return null;
     const m = data?.choices?.[0]?.message; if (!m) return null;
     const calls = m.tool_calls || [];
-    force = false;
     // Reasoning models (K2) need their thinking sent back with each earlier assistant turn.
     // K2 requires every earlier assistant turn to carry reasoning_content, replayed verbatim
     // (https://docs.ifm.ai/#/multi-turn); it may also return thinking inside <think> tags.
@@ -108,15 +110,10 @@ async function runWith(pv, brief, log, deadline) {
     else for (const k of ['reasoning_content', 'reasoning']) if (m[k] != null) asst[k] = m[k];
     if (!calls.length) {
       const answer = clean(String(m.content || '').replace(/<\/?answer>/gi, ''));
-      const used = name => s.steps.some(x => x.tool === name);
-      const noResults = s.steps.some(x => x.tool === 'search_hotels' && x.response.result && x.response.result.structuredContent && !x.response.result.structuredContent.results.length);
-      // Some models narrate the next step instead of calling it: nudge them on until the flow is done.
-      if (!noResults && !used('check_availability') && !used('hold_booking') && nudges < 6) {
-        nudges++; force = true; s.note('agent', answer); log.push(pv.name + ' nudge');
-        messages.push(asst, { role: 'user', content: 'Continue: make the next tool call now. Write the final reply to the traveller only after check_availability (and hold_booking if they asked to hold).' });
-        continue;
-      }
-      if (!answer || !used('search_hotels') || (!noResults && !used('check_availability') && !used('hold_booking'))) { log.push(pv.name + ' incomplete'); return null; }
+      const searches = s.steps.filter(x => x.tool === 'search_hotels' && x.response.result && x.response.result.structuredContent);
+      const lastEmpty = searches.length && !searches[searches.length - 1].response.result.structuredContent.results.length;
+      const done = used('check_availability') || used('hold_booking') || lastEmpty;
+      if (!answer || !used('search_hotels') || !done) { log.push(pv.name + ' incomplete'); return null; }
       return { steps: s.steps, answer, mode: 'ai', model: pv.label };
     }
     s.note('agent', clean(m.content));
