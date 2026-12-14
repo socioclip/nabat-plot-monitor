@@ -78,6 +78,9 @@
     },
     "api/ask-results.js": {
       "maxDuration": 60
+    },
+    "api/hotel-agent.js": {
+      "maxDuration": 60
     }
   }
 }
