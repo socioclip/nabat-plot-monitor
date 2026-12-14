@@ -81,12 +81,10 @@ section{margin-top:44px}
 .trip[aria-pressed="true"] .ic{background:#fff}
 .trip b{font-size:15.5px;color:var(--slate)}
 .trip span{font-size:13px;color:var(--muted)}
-.own{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.own summary{cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;color:var(--teal-dark);list-style:none}
-.own summary::-webkit-details-marker{display:none}
-.own summary::after{content:" ▾";color:var(--muted)}
-.own[open] summary::after{content:" ▴"}
-.own .in{padding:0 16px 14px}
+.own{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px}
+.own label{display:grid;gap:2px;margin-bottom:8px}
+.own label b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
+.own label span{font-size:13px;color:var(--muted)}
 textarea{width:100%;min-height:92px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
 .req{margin-top:14px;font-size:14px;background:var(--sunk);border-radius:10px;padding:12px 14px;color:var(--ink)}
 .req b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-bottom:2px}
@@ -186,11 +184,8 @@ details.raw pre{margin:6px 0 0;padding:10px 12px;font-family:var(--code);font-si
 .cmp .new{border-color:var(--teal-line);background:var(--teal-soft)}
 .next{margin-top:12px;border-left:4px solid var(--teal);padding:10px 14px;font-size:14.5px;background:#fff}
 .dev{border:1px solid var(--line);border-radius:12px;background:#fff}
-.dev>summary{cursor:pointer;padding:16px 18px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.dev>summary::-webkit-details-marker{display:none}
-.dev>summary h2{font-size:18px}
-.dev>summary span{font-size:13px;color:var(--teal-dark);font-weight:600;white-space:nowrap}
-.dev[open]>summary span::after{content:" ▴"} .dev>summary span::after{content:" ▾"}
+.dev .dh{padding:16px 18px 10px}
+.dev .dh h2{font-size:18px}
 .dev .in{padding:0 18px 18px}
 .keynote{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
 .keynote b{color:var(--gold)}
@@ -239,31 +234,25 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
     <div class="sh"><span class="n">1</span><h2 id="s1">Pick a trip</h2></div>
     <p class="sub">Each one is a request from a traveller to Safar.</p>
     <div class="trips" id="trips"></div>
-    <details class="own" id="own">
-      <summary>Or write your own request</summary>
-      <div class="in">
-        <label class="small" for="brief">Cities: Dubai, Abu Dhabi, Riyadh, Jeddah, Makkah. Add a guest name and say "hold it" so Safar holds a room.</label>
-        <textarea id="brief" maxlength="600" style="margin-top:8px"></textarea>
-      </div>
-    </details>
-    <div class="req" id="req"></div>
+    <div class="own" id="own">
+      <label for="brief"><b>Your request to Safar</b><span>Pick a trip above to fill this in, or write your own. Cities: Dubai, Abu Dhabi, Riyadh, Jeddah, Makkah.</span></label>
+      <textarea id="brief" maxlength="600"></textarea>
+    </div>
     <div class="go">
       <button class="btn big" id="run">Send to Safar</button>
       <span class="small" id="hint">Takes about 15 to 30 seconds.</span>
     </div>
   </section>
 
-  <section class="watch" id="watch" aria-labelledby="s2" hidden>
+  <section class="watch techon" id="watch" aria-labelledby="s2" hidden>
     <div class="sh"><span class="n">2</span><h2 id="s2">Watch Safar work with the supplier</h2></div>
-    <p class="sub">Safar's messages are on the left (teal). The supplier's system replies on the right.</p>
+    <p class="sub">Safar's messages are on the left (teal). The supplier's system replies on the right, with the MCP call behind each step.</p>
     <ol class="steps" id="steps" aria-label="Booking progress">
       <li data-k="search">Search</li><li data-k="rates">Rates</li><li data-k="offer">Negotiate</li><li data-k="recheck">Recheck</li><li data-k="hold">Hold</li><li data-k="approve" class="you">Your approval</li><li data-k="confirm" class="fin">Confirmed</li>
     </ol>
     <div class="bar">
       <span class="status" id="status" aria-live="polite"></span>
-      <div class="seg" role="group" aria-label="View">
-        <button type="button" id="vSimple" aria-pressed="true">Simple view</button><button type="button" id="vTech" aria-pressed="false">Technical view</button>
-      </div>
+
     </div>
     <div class="tl" id="tl"></div>
   </section>
@@ -295,8 +284,8 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
   </section>
 
   <section aria-label="For developers">
-    <details class="dev" id="dev">
-      <summary><h2>For developers: connect your own agent</h2><span>Show</span></summary>
+    <div class="dev" id="dev">
+      <div class="dh"><h2>For developers: connect your own agent</h2></div>
       <div class="in">
         <div class="keynote"><span>🔑</span><span><b>Access by key.</b> The server needs an access key, and every caller is rate-limited, to keep bots out. To try it with your own agent, <a href="https://www.linkedin.com/in/syed2017/" target="_blank" rel="noopener">message me on LinkedIn</a> or <a href="mailto:sarfarazfresh@gmail.com?subject=Hotel%20MCP%20access%20key">email me</a> for a key.</span></div>
         <p class="muted" style="margin-bottom:10px">A live MCP server (Streamable HTTP). Add the URL with your key as a remote MCP server or custom connector in any MCP client, or send the key as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
@@ -304,7 +293,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
         <div class="tools" id="tools"><div class="muted">Loading tools…</div></div>
         <pre class="curl" id="curl"></pre>
       </div>
-    </details>
+    </div>
   </section>
 
   <footer>All hotels, prices, offers and bookings here are fictional. Holds and confirmations are not real reservations and nothing is charged. Built by Syed Sarfaraz Ahmed.</footer>
@@ -330,7 +319,7 @@ function choose(i) {
   if (i >= 0) brief.value = TRIPS[i].text;
   showReq();
 }
-function showReq() { $('#req').innerHTML = `<b>Your request to Safar</b>${esc(brief.value)}`; }
+function showReq() {}
 TRIPS.forEach((t, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'trip'; b.setAttribute('aria-pressed', 'false');
   b.innerHTML = `<span class="ic" aria-hidden="true">${t.ic}</span><b>${esc(t.title)}</b><span>${esc(t.meta)}</span>`;
@@ -426,12 +415,6 @@ async function play(steps, tl) {
 
 // ---------- run ----------
 let running = false, timer = null;
-function setView(tech) {
-  $('#watch').classList.toggle('techon', tech);
-  $('#vTech').setAttribute('aria-pressed', String(tech)); $('#vSimple').setAttribute('aria-pressed', String(!tech));
-}
-$('#vSimple').onclick = () => setView(false);
-$('#vTech').onclick = () => setView(true);
 
 async function run() {
   if (running) return;
@@ -691,7 +674,6 @@ const url = location.origin + '/api/hotel-mcp?key=YOUR_KEY';
 $('#mcpUrl').textContent = url;
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy', 1500); } catch {} };
 $('#curl').textContent = `curl -s ${location.origin}/api/hotel-mcp \\\n  -H 'authorization: Bearer YOUR_KEY' \\\n  -H 'content-type: application/json' \\\n  -H 'accept: application/json, text/event-stream' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
-$('#dev').addEventListener('toggle', () => { $('#dev summary span').textContent = $('#dev').open ? 'Hide' : 'Show'; });
 fetch('/api/hotel-mcp?agent=tools').then(r => r.json()).then(j => {
   $('#tools').innerHTML = j.tools.map(t => {
     const a = t.annotations || {};
