@@ -14,7 +14,7 @@ const { HOTELS, CITIES, SUPPLIER, CURRENCY } = require('./data.js');
 const SECRET = process.env.HOTEL_MCP_SECRET || 'nuzul-beds-demo-secret';
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_INFO = { name: 'nuzul-beds-hotels', title: 'Nuzul Beds Hotels (demo)', version: '1.0.0' };
-const RATE_TTL_MS = 60 * 60 * 1000, HOLD_TTL_MS = 30 * 60 * 1000, DAY = 86400000;
+const HOLD_TTL_MS = 30 * 60 * 1000, DAY = 86400000;
 
 // ---------- helpers ----------
 const fnv = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -37,6 +37,23 @@ function parseDate(s) {
   return Number.isFinite(t) ? t : null;
 }
 const iso = t => new Date(t).toISOString().slice(0, 10);
+
+
+// Rate keys are short and readable so AI agents copy them exactly:
+// HOTEL:ROOM:CHECKIN:CHECKOUT:ADULTS:TOTAL:N|D:SIGNATURE (D = price negotiated through request_offer).
+function rateKey(o) {
+  const body = [o.h, o.r, o.ci.replace(/-/g, ''), o.co.replace(/-/g, ''), o.a, o.t, o.d ? 'D' : 'N'].join(':');
+  return `${body}:${sign('RK|' + body).slice(0, 8)}`;
+}
+function readKey(key) {
+  const parts = String(key || '').trim().toUpperCase().split(':');
+  if (parts.length !== 8) return null;
+  const sig = parts.pop(), body = parts.join(':');
+  if (sign('RK|' + body).slice(0, 8).toUpperCase() !== sig) return null;
+  const [h, r, ci, co, a, t, d] = parts;
+  const dt = x => `${x.slice(0, 4)}-${x.slice(4, 6)}-${x.slice(6, 8)}`;
+  return { h, r, ci: dt(ci), co: dt(co), a: +a, t: +t, d: d === 'D' ? 1 : 0 };
+}
 
 class ToolError extends Error {}
 function stay(ci, co) {
@@ -140,15 +157,14 @@ const TOOLS = [
 ];
 
 function rateOut(h, room, s, adults, q, extra = {}) {
-  const key = seal('RK.', { h: h.id, r: room.code, ci: s.ci, co: s.co, a: adults, t: q.total, d: extra.discount || 0, x: Date.now() + RATE_TTL_MS });
+  const key = rateKey({ h: h.id, r: room.code, ci: s.ci, co: s.co, a: adults, t: q.total, d: extra.discount ? 1 : 0 });
   return { rate_key: key, hotel_id: h.id, hotel: h.name, room: room.name, board: room.board, adults,
     check_in: s.ci, check_out: s.co, nights: s.nights, total: q.total, per_night: q.perNight, currency: CURRENCY,
     cancellation: q.cancel, rooms_left: q.left, ...(extra.discount ? { discount_pct: extra.discount, original_total: extra.original } : {}) };
 }
 function readRate(key) {
-  const r = open('RK.', key);
-  if (!r) throw new ToolError('Unknown or altered rate_key. Call get_rates again.');
-  if (Date.now() > r.x) throw new ToolError('This rate_key has expired. Call get_rates again.');
+  const r = readKey(key);
+  if (!r) throw new ToolError('Unknown or altered rate_key. Copy it exactly from get_rates or request_offer, or call get_rates again.');
   const h = findHotel(r.h), room = h && h.rooms.find(x => x.code === r.r);
   if (!room) throw new ToolError('Rate no longer exists.');
   const s = stay(r.ci, r.co), q = quote(h, room, s, r.a);
