@@ -76,6 +76,12 @@ p{margin:0}
 .voucher .by{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--good);margin-bottom:6px}
 .voucher dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:14px}
 .voucher dt{color:var(--muted)} .voucher dd{margin:0;font-weight:600;color:var(--slate)}
+.send{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.send label{font-size:13px;color:var(--muted);width:100%}
+.send input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:6px;padding:9px 12px;font:inherit;font-size:14px}
+.send input:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.send .btn{padding:9px 16px;font-size:14px}
+.send .hint{font-size:12.5px;color:var(--muted);width:100%}
 .keynote{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid #EBD3A6;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
 .keynote b{color:var(--gold)}
 /* brief */
@@ -351,6 +357,36 @@ async function run() {
 }
 $('#run').onclick = run;
 
+function voucherText(c) {
+  return [
+    'Booking confirmation (demo voucher)', '',
+    `Hotel: ${c.hotel}, ${c.address_area}`,
+    `Room: ${c.room}, ${c.board}`,
+    `Check-in: ${c.check_in}`, `Check-out: ${c.check_out}`,
+    `Guests: ${c.adults} adult${c.adults > 1 ? 's' : ''}`, `Lead guest: ${c.lead_guest}`, '',
+    `Supplier confirmation: ${c.supplier_confirmation}`, `Hotel confirmation: ${c.hotel_confirmation}`,
+    `Total: AED ${Number(c.total).toLocaleString('en-US')} (${c.payment})`,
+    `Cancellation: ${c.cancellation}`, '',
+    'Booked by Safar Travel through Nuzul Beds over MCP.',
+    'This is a demo: the hotel, booking and payment are fictional.'
+  ].join('\n');
+}
+function wireVoucher(v, c) {
+  const form = v.querySelector('.send'), input = v.querySelector('#vmail'), hint = v.querySelector('.hint');
+  form.onsubmit = e => {
+    e.preventDefault();
+    const to = input.value.trim();
+    if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to)) { hint.textContent = 'Enter one valid email address.'; input.focus(); return; }
+    const subject = `Your booking: ${c.hotel}, ${c.check_in} to ${c.check_out} (${c.hotel_confirmation})`;
+    location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(voucherText(c))}`;
+    hint.textContent = `Your email app should open with the voucher for ${to}. If it doesn't, use Copy voucher.`;
+  };
+  v.querySelector('[data-copy]').onclick = async () => {
+    try { await navigator.clipboard.writeText(voucherText(c)); hint.textContent = 'Voucher copied. Paste it into any email or message.'; }
+    catch { hint.textContent = 'Copy is blocked in this browser. Select the voucher text above instead.'; }
+  };
+}
+
 async function approve(held, box) {
   const btn = box.querySelector('button'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Confirming…';
   let d;
@@ -374,7 +410,12 @@ async function approve(held, box) {
       <dt>Hotel</dt><dd>${esc(c.hotel)}, ${esc(c.address_area)}</dd><dt>Room</dt><dd>${esc(c.room)} · ${esc(c.board)}</dd>
       <dt>Stay</dt><dd>${esc(c.check_in)} to ${esc(c.check_out)} · ${c.adults} adult${c.adults > 1 ? 's' : ''}</dd><dt>Lead guest</dt><dd>${esc(c.lead_guest)}</dd>
       <dt>Supplier ref</dt><dd>${esc(c.supplier_confirmation)}</dd><dt>Hotel ref</dt><dd>${esc(c.hotel_confirmation)}</dd>
-      <dt>Total</dt><dd>${aed(c.total)} · ${esc(c.payment)}</dd><dt>Policy</dt><dd>${esc(c.cancellation)}</dd></dl>`;
+      <dt>Total</dt><dd>${aed(c.total)} · ${esc(c.payment)}</dd><dt>Policy</dt><dd>${esc(c.cancellation)}</dd></dl>
+      <form class="send" novalidate><label for="vmail">Email the voucher to the guest</label>
+        <input id="vmail" type="email" autocomplete="email" placeholder="guest@example.com" required>
+        <button class="btn" type="submit">Email voucher</button><button class="btn ghost" type="button" data-copy>Copy voucher</button>
+        <span class="hint" aria-live="polite">Opens your email app with the voucher filled in. Nothing is sent from this site.</span></form>`;
+    wireVoucher(v, c);
   } else { v.className = 'final'; v.innerHTML = `<div class="by">Safar → traveller</div><p>${esc(d.answer)}</p>`; }
   tl.appendChild(v);
   const c = $('#counter'); c.innerHTML = `<span><b>${(window.__calls || 0) + 1}</b> MCP messages</span><span><b>1</b> server URL</span><span><b>0</b> partner-specific code</span>`;
