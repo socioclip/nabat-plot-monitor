@@ -162,7 +162,7 @@ function parseBrief(b) {
   const stars = low.match(/(\d)\s*-?\s*star/);
   const name = t.match(/(?:for|guest(?: name)?:?|under the name)\s+(?:mr\.?\s+|ms\.?\s+|mrs\.?\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/);
   return { city, area, ci: iso(ci), co: iso(co), adults, budget: budget ? +budget[1] : null, stars: stars ? +stars[1] : null,
-    refundable: /free cancel|refundable|flexible/.test(low), breakfast: /breakfast|half board/.test(low),
+    refundable: /free cancel|refundable|flexible/.test(low), walk: /walk|near the haram|close to the haram|next to the haram/.test(low), breakfast: /breakfast|half board/.test(low),
     guest: name ? name[1] : null, hold: /\b(hold|book|reserve)\b/.test(low) && !/(don'?t|do not|no need to)\s+(hold|book|reserve)/.test(low) };
 }
 
@@ -181,7 +181,8 @@ function runGuided(brief) {
   }
   if (!r.ok || !r.data.results.length) return { steps: s.steps, mode: 'guided', answer: `Nuzul Beds has nothing available for those dates${r.ok ? '' : ' (' + r.text + ')'}. Try other dates or a different city.` };
   const nights = r.data.nights;
-  const pick = [...r.data.results].sort((a, b) => (b.guest_score - a.guest_score) * 40 + (a.from_per_night - b.from_per_night) / 10)[0];
+  const walkable = p.walk ? r.data.results.filter(h => h.amenities.some(a => /walk/i.test(a))) : [];
+  const pick = [...(walkable.length ? walkable : r.data.results)].sort((a, b) => (b.guest_score - a.guest_score) * 40 + (a.from_per_night - b.from_per_night) / 10)[0];
   s.note('agent', `${pick.name} gives the best mix of guest score (${pick.guest_score}) and price, from AED ${n(pick.from_per_night)} a night. Getting its rates.`);
   const g = s.call('get_rates', { hotel_id: pick.hotel_id, check_in: p.ci, check_out: p.co, adults: p.adults });
   let rates = (g.ok && g.data.rates) || [];
