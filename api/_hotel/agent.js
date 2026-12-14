@@ -87,7 +87,8 @@ async function runWith(pv, brief, log, deadline) {
   s.send('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'safar-travel-agent', version: '1.0.0' } });
   s.send('tools/list');
   const messages = [{ role: 'system', content: systemPrompt() }, { role: 'user', content: brief }];
-  for (let i = 0; i < MAX_STEPS; i++) {
+  let nudges = 0;
+  for (let i = 0; i < MAX_STEPS + 3; i++) {
     const left = deadline - Date.now();
     if (left < 3000) { log.push(pv.name + ' budget'); return null; }
     const { status, data } = await post(pv.url, { authorization: `Bearer ${pv.key}` },
@@ -98,7 +99,15 @@ async function runWith(pv, brief, log, deadline) {
     const calls = m.tool_calls || [];
     if (!calls.length) {
       const answer = clean(String(m.content || '').replace(/<\/?answer>/gi, ''));
-      if (!answer || !s.steps.some(x => x.tool === 'search_hotels')) { log.push(pv.name + ' no tool use'); return null; }
+      const used = name => s.steps.some(x => x.tool === name);
+      const noResults = s.steps.some(x => x.tool === 'search_hotels' && x.response.result && x.response.result.structuredContent && !x.response.result.structuredContent.results.length);
+      // Some models narrate the next step instead of calling it: nudge them on until the flow is done.
+      if (!noResults && !used('check_availability') && !used('hold_booking') && nudges < 3) {
+        nudges++; s.note('agent', answer);
+        messages.push({ role: 'assistant', content: m.content || '' }, { role: 'user', content: 'Continue: make the next tool call now. Write the final reply to the traveller only after check_availability (and hold_booking if they asked to hold).' });
+        continue;
+      }
+      if (!answer || !used('search_hotels')) { log.push(pv.name + ' no tool use'); return null; }
       return { steps: s.steps, answer, mode: 'ai', model: pv.label };
     }
     s.note('agent', clean(m.content));
