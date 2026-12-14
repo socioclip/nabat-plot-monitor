@@ -197,6 +197,43 @@ details.raw pre{margin:6px 0 0;padding:10px 12px;font-family:var(--code);font-si
 .tool b{display:block;font-family:var(--code);font-size:13px;color:var(--slate);margin-bottom:2px}
 .tool .ro{font-size:11px;font-weight:700;margin-left:6px;font-family:var(--font)}
 pre.curl{margin:12px 0 0;font-family:var(--code);font-size:12px;background:#0F2530;color:#D7E7EE;border-radius:8px;padding:12px 14px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+/* MCP explainer */
+.explain{border:1px solid var(--line);border-radius:12px;background:#fff}
+.explain>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px}
+.explain>summary::-webkit-details-marker{display:none}
+.explain>summary b{display:block;font-size:17px;color:var(--slate)}
+.explain>summary small{font-size:13px;color:var(--muted)}
+.explain>summary i{width:28px;height:28px;border-radius:50%;background:var(--teal-soft);flex:none;position:relative}
+.explain>summary i::before{content:"";position:absolute;left:9px;top:8px;width:8px;height:8px;border-right:2px solid var(--teal-dark);border-bottom:2px solid var(--teal-dark);transform:rotate(45deg);transition:transform .2s}
+.explain[open]>summary i::before{transform:rotate(225deg);top:11px}
+.explain>summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:12px}
+.explain .in{padding:0 18px 18px}
+.ex-lead{font-size:15px;max-width:68ch}
+.flowmap{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;margin:16px 0}
+.node{border-radius:10px;padding:12px;border:1px solid var(--line);text-align:center}
+.node small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.node b{display:block;font-size:14.5px;color:var(--slate);margin:2px 0}
+.node span{font-size:12px;color:var(--muted)}
+.node.ag{background:var(--teal-soft);border-color:var(--teal-line)} .node.ag small{color:var(--teal-dark)}
+.node.srv{background:var(--slate-soft);border-color:var(--slate-line)} .node.srv small{color:var(--slate)}
+.node.sys{background:var(--sunk)} .node.sys small{color:var(--muted)}
+.link{display:grid;justify-items:center;gap:2px;min-width:70px}
+.link span{font-size:11.5px;font-weight:700;color:var(--teal-dark);background:#fff;border:1px dashed var(--teal-line);border-radius:100px;padding:3px 10px;white-space:nowrap}
+.link span::before{content:"⇄ "}
+.link em{font-style:normal;font-size:10.5px;color:var(--muted);text-align:center}
+.link.plain span{color:var(--muted);border-color:var(--line)}
+.ex-steps{margin:6px 0 0;padding-left:20px;font-size:14px;display:grid;gap:6px}
+.ex-steps code,.ex-lead code{font-family:var(--code);font-size:12.5px;background:var(--sunk);padding:1px 5px;border-radius:4px}
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ex-grid div{background:var(--sunk);border-radius:10px;padding:12px 14px}
+.ex-grid b{font-size:14px;color:var(--slate)}
+.ex-grid p{font-size:13.5px;color:var(--muted);margin-top:3px}
+@media (max-width:720px){
+  .flowmap{grid-template-columns:1fr}
+  .link{min-width:0}
+  .link span::before{content:"⇅ "}
+  .ex-grid{grid-template-columns:1fr}
+}
 footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 @media (max-width:720px){
   .how,.cmp{grid-template-columns:1fr}
@@ -294,6 +331,37 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
         <pre class="curl" id="curl"></pre>
       </div>
     </div>
+  </section>
+
+  <section aria-label="What is MCP">
+    <details class="explain" id="explain">
+      <summary><span><b>What is MCP, and how does it work?</b><small>A 1-minute explainer</small></span><i aria-hidden="true"></i></summary>
+      <div class="in">
+        <p class="ex-lead"><b>MCP (Model Context Protocol)</b> is an open standard for connecting AI agents to other systems. Think of it as a universal plug: a company builds one MCP server in front of its system, and any AI agent that speaks MCP can use it. No custom integration on either side.</p>
+
+        <div class="flowmap" aria-label="How the pieces connect">
+          <div class="node ag"><small>AI agent</small><b>Safar</b><span>MCP client: Claude, ChatGPT or an agency's own agent</span></div>
+          <div class="link"><span>MCP</span><em>JSON-RPC over HTTPS</em></div>
+          <div class="node srv"><small>MCP server</small><b>Nuvo Bedbank</b><span>A thin layer that describes the supplier's tools</span></div>
+          <div class="link plain"><span>existing API</span></div>
+          <div class="node sys"><small>Supplier system</small><b>Hotels, rates, bookings</b><span>Stays exactly as it is today</span></div>
+        </div>
+
+        <ol class="ex-steps">
+          <li><b>Connect.</b> The agent connects to the server's URL with its access key (<code>initialize</code>).</li>
+          <li><b>Discover.</b> It asks what it can do (<code>tools/list</code>). The server replies with each tool's name, purpose and inputs, for example <code>search_hotels</code> needs a city and dates.</li>
+          <li><b>Use.</b> The agent decides which tool to call and with what inputs (<code>tools/call</code>). The server runs it on the real system and returns structured results.</li>
+          <li><b>Repeat.</b> The agent reads each result and picks the next step, from searching to holding a room, until the task is done.</li>
+        </ol>
+
+        <div class="ex-grid">
+          <div><b>Who decides?</b><p>The AI agent plans the steps. The server only exposes what is allowed, and checks every call.</p></div>
+          <div><b>Is it safe?</b><p>Access needs a key, calls are rate-limited, and actions that commit money, like confirming a booking, need the traveller's approval.</p></div>
+          <div><b>Does it replace APIs?</b><p>No. MCP sits on top of the existing API and makes it understandable to AI agents.</p></div>
+          <div><b>Why now?</b><p>More travel searches start inside AI assistants. Suppliers on MCP can be found and booked by those agents directly.</p></div>
+        </div>
+      </div>
+    </details>
   </section>
 
   <footer>All hotels, prices, offers and bookings here are fictional. Holds and confirmations are not real reservations and nothing is charged. Built by Syed Sarfaraz Ahmed.</footer>
