@@ -111,7 +111,7 @@ async function runWith(pv, brief, log, deadline) {
       const noResults = s.steps.some(x => x.tool === 'search_hotels' && x.response.result && x.response.result.structuredContent && !x.response.result.structuredContent.results.length);
       // Some models narrate the next step instead of calling it: nudge them on until the flow is done.
       if (!noResults && !used('check_availability') && !used('hold_booking') && nudges < 3) {
-        nudges++; s.note('agent', answer);
+        nudges++; s.note('agent', answer); log.push(pv.name + ' nudge');
         messages.push(asst, { role: 'user', content: 'Continue: make the next tool call now. Write the final reply to the traveller only after check_availability (and hold_booking if they asked to hold).' });
         continue;
       }
@@ -226,6 +226,7 @@ module.exports = async function agentHandler(req, res) {
   let out = body.mode === 'guided' ? null : await runAI(brief, log).catch(e => { log.push('ai error ' + e.message); return null; });
   if (!out) { out = runGuided(brief); if (body.mode !== 'guided') out.fallback = true; }
   if (log.length) console.log('hotel-agent', out.mode, log.join(' | '));
+  out.trace = log.map(l => l.replace(/Bearer\s+\S+/g, '')).slice(0, 20);
   res.setHeader('cache-control', 'no-store');
   return res.status(200).json(out);
 };
