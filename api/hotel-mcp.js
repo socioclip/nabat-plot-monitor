@@ -4,6 +4,7 @@
 //   POST /api/hotel-mcp                MCP JSON-RPC. Needs an access key (see _hotel/guard.js).
 //   GET  /api/hotel-mcp?agent=tools    Tool list for the demo page (no key, read-only metadata).
 //   POST /api/hotel-mcp?agent=1        Demo buyer agent run (this site's pages only, rate-limited).
+//   POST /api/hotel-mcp?agent=hold     Traveller names the lead guest so Safar holds the room.
 //   POST /api/hotel-mcp?agent=confirm  Traveller approves a hold on the demo page (same limits).
 // One function serves all of these to stay within the Hobby plan's 12-function limit.
 
@@ -32,9 +33,10 @@ module.exports = async (req, res) => {
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
     if (!guard.sameSite(req)) return res.status(403).json({ error: 'The demo agent runs from the demo page only.' });
-    const wait = mode === 'confirm' ? guard.limited(req, 'confirm', 10, 60000) : guard.limited(req, 'agent', 5, 60000);
+    const wait = mode === 'confirm' || mode === 'hold' ? guard.limited(req, mode, 10, 60000) : guard.limited(req, 'agent', 5, 60000);
     if (wait) { res.setHeader('retry-after', wait); return res.status(429).json({ error: `Too many runs from your connection. Try again in ${wait} seconds.` }); }
     if (mode === 'confirm') return agent.confirm(req, res);
+    if (mode === 'hold') return agent.hold(req, res);
     if (mode === '1') return agent(req, res);
     return res.status(404).json({ error: 'Unknown route.' });
   }

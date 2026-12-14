@@ -159,6 +159,13 @@ details.raw pre{margin:6px 0 0;padding:10px 12px;font-family:var(--code);font-si
 .result .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
 .result .note{font-size:13px;color:var(--muted)}
 .result.plain{border-color:var(--teal-line)}
+.full{margin-top:8px} .full summary{cursor:pointer;font-size:13px;color:var(--teal-dark);font-weight:600}
+.holdform{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:grid;gap:8px}
+.holdform label{font-size:14px;color:var(--ink)}
+.holdform .row{display:flex;flex-wrap:wrap;gap:8px}
+.holdform input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:inherit;font-size:15px}
+.holdform input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.holdform .err{color:var(--bad);font-size:13px}
 .result.plain .hd{color:var(--teal-dark)}
 .voucher{border:2px solid var(--good);border-radius:14px;padding:18px;background:#fff;animation:in .35s ease both}
 .voucher .hd{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--good);margin-bottom:6px}
@@ -453,28 +460,91 @@ async function run() {
   clearInterval(timer);
   status.textContent = 'Replaying what happened…';
   await play(data.steps, tl);
-  status.textContent = data.held ? 'Waiting for your approval' : 'Done';
+  status.textContent = data.held ? 'Waiting for your approval' : 'Safar has a recommendation';
   await sleep(350);
   tl.appendChild(resultCard(data));
   btn.disabled = false; btn.textContent = 'Send to Safar'; running = false;
 }
 $('#run').onclick = run;
 
+function modeText(data) {
+  return data.mode === 'ai' ? `Safar ran on a live AI model (${esc(data.model)}), choosing each step itself.` : `Safar followed fixed steps this time${data.fallback ? ' because the AI model was busy' : ''}. The calls to the supplier are the same.`;
+}
+const okStep = (steps, name) => [...steps].reverse().find(s => s.tool === name && s.response.result && !s.response.result.isError);
+
 function resultCard(data) {
-  const step = name => [...data.steps].reverse().find(s => s.tool === name && s.response.result && !s.response.result.isError);
-  const hold = step('hold_booking'), offer = step('request_offer');
-  const h = hold && hold.response.result.structuredContent;
+  const hold = okStep(data.steps, 'hold_booking'), offer = okStep(data.steps, 'request_offer');
   const o = offer && offer.response.result.structuredContent;
   const saving = o && o.original_total && o.decision !== 'declined' ? o.original_total - o.total : 0;
-  const mode = data.mode === 'ai' ? `Safar ran on a live AI model (${esc(data.model)}), choosing each step itself.` : `Safar followed fixed steps this time${data.fallback ? ' because the AI model was busy' : ''}. The calls to the supplier are the same.`;
+  if (hold) return approvalCard(hold.response.result.structuredContent, saving, data.held, modeText(data));
+
+  // No hold yet: find the rate Safar recommended (the one it rechecked, else the cheapest it priced).
+  const check = okStep(data.steps, 'check_availability'), rates = okStep(data.steps, 'get_rates');
+  const rd = rates && rates.response.result.structuredContent;
+  let rate = null;
+  if (check) {
+    const key = check.request.params.arguments.rate_key, c = check.response.result.structuredContent;
+    const fromRates = rd && rd.rates.find(x => x.rate_key === key);
+    const fromOffer = o && o.rate_key === key ? o : null;
+    const base = fromOffer || fromRates || {};
+    rate = { rate_key: key, hotel: c.hotel, room: c.room, board: base.board || '', total: c.total, cancellation: c.cancellation, check_in: base.check_in || (rd && rd.check_in), check_out: base.check_out || (rd && rd.check_out), nights: base.nights || (rd && rd.nights), adults: base.adults };
+  } else if (rd && rd.rates.length) {
+    const x = [...rd.rates].sort((a, b) => a.total - b.total)[0];
+    rate = { ...x };
+  }
   const el = document.createElement('div');
-  if (!h) {
-    el.className = 'result plain';
-    el.innerHTML = `<div class="hd">Safar's answer</div><p class="say">${esc(data.answer)}</p><p class="mode">${mode}</p>
-      <div class="acts"><span class="note">To see the full booking, pick a trip that asks Safar to hold a room.</span></div>`;
+  el.className = 'result plain';
+  if (!rate) {
+    el.innerHTML = `<div class="hd">Safar's answer</div><p class="say">${esc(data.answer)}</p><p class="mode">${modeText(data)}</p>
+      <div class="acts"><a class="btn ghost" href="#s1">Try another trip</a></div>`;
     setNow(null);
     return el;
   }
+  setNow('hold');
+  el.innerHTML = `<div class="hd">Safar's recommendation</div>
+    <h3>${esc(rate.hotel)}</h3><p class="small">${esc(rate.room)}${rate.board ? ' · ' + esc(rate.board) : ''}</p>
+    <div class="facts">
+      <div><small>Dates</small><b>${esc(rate.check_in)} → ${esc(rate.check_out)}</b></div>
+      <div><small>Total</small><b>${aed(rate.total)}</b></div>
+      ${saving ? `<div class="save"><small>Saved by negotiating</small><b>${aed(saving)}</b></div>` : `<div><small>Stay</small><b>${rate.nights} night${rate.nights > 1 ? 's' : ''}</b></div>`}
+    </div>
+    <p class="small">${esc(rate.cancellation)}</p>
+    <details class="full"><summary>Read Safar's full message</summary><p class="say" style="margin-top:6px">${esc(data.answer)}</p></details>
+    <form class="holdform" novalidate>
+      <label for="guest"><b>Want this room?</b> Tell Safar who the lead guest is, and it will hold the room for 30 minutes.</label>
+      <div class="row"><input id="guest" autocomplete="name" placeholder="Lead guest's full name, e.g. Sara Ali" maxlength="80" required>
+      <button class="btn gold" type="submit">Hold this room</button></div>
+      <span class="note err" aria-live="polite"></span>
+    </form>
+    <p class="mode">${modeText(data)}</p>`;
+  el.querySelector('form').onsubmit = e => { e.preventDefault(); holdRoom(rate, saving, el, data); };
+  return el;
+}
+
+async function holdRoom(rate, saving, card, data) {
+  const input = card.querySelector('#guest'), err = card.querySelector('.err'), btn = card.querySelector('form button');
+  const guest = input.value.replace(/\s+/g, ' ').trim();
+  if (guest.split(' ').length < 2 || guest.length < 4) { err.textContent = "Enter the lead guest's first and last name."; input.focus(); return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Holding…'; err.textContent = '';
+  const status = $('#status'); status.innerHTML = '<span class="spin"></span> Safar is holding the room';
+  let d;
+  try {
+    const r = await fetch('/api/hotel-mcp?agent=hold', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rate_key: rate.rate_key, lead_guest: guest }) });
+    d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed');
+  } catch (e) { btn.disabled = false; btn.textContent = 'Hold this room'; err.textContent = e.message; status.textContent = ''; return; }
+  card.querySelector('form').outerHTML = `<div class="acts"><span class="pill gold">Lead guest: ${esc(guest)}</span></div>`;
+  const tl = $('#tl');
+  await play(d.steps, tl);
+  await sleep(300);
+  if (!d.ok) { tl.appendChild(sysLine(esc(d.answer) + ' <a href="#s1">Try again</a>')); status.textContent = 'Not held'; return; }
+  status.textContent = 'Waiting for your approval';
+  const a = approvalCard(d.hold, saving, d.held, '');
+  tl.appendChild(a);
+  a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function approvalCard(h, saving, held, mode) {
+  const el = document.createElement('div');
   el.className = 'result';
   el.innerHTML = `<div class="hd">Your approval is needed</div>
     <h3>${esc(h.hotel)}</h3><p class="small">${esc(h.room)} · ${esc(h.board)} · for ${esc(h.lead_guest)}</p>
@@ -483,10 +553,11 @@ function resultCard(data) {
       <div><small>Total</small><b>${aed(h.total)}</b></div>
       ${saving ? `<div class="save"><small>Saved by negotiating</small><b>${aed(saving)}</b></div>` : `<div><small>Stay</small><b>${h.nights} night${h.nights > 1 ? 's' : ''} · ${h.adults} adult${h.adults > 1 ? 's' : ''}</b></div>`}
     </div>
-    <p class="small">${esc(h.cancellation)} · held until ${new Date(h.hold_expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+    <p class="small">${esc(h.cancellation)} · held until ${new Date(h.hold_expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ref ${esc(h.short_ref)}</p>
     <div class="acts"><button class="btn gold big" type="button">Approve and book</button><span class="note">You're the traveller. Nothing real is booked or charged.</span></div>
-    <p class="mode">${mode}</p>`;
-  el.querySelector('button').onclick = () => approve(data.held, el);
+    ${mode ? `<p class="mode">${mode}</p>` : ''}`;
+  setNow('approve');
+  el.querySelector('.acts button').onclick = () => approve(held, el);
   return el;
 }
 

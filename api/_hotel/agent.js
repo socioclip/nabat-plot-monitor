@@ -222,6 +222,21 @@ function runGuided(brief) {
   return { steps: s.steps, mode: 'guided', answer: `Best option: ${base} Give me the lead guest's name and I'll hold it.` };
 }
 
+// The traveller gave a lead guest name on the page: Safar holds the recommended rate over MCP.
+async function hold(req, res) {
+  const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
+  const key = String(body.rate_key || '').trim(), guest = String(body.lead_guest || '').replace(/\s+/g, ' ').trim();
+  if (!key || key.length > 200) return res.status(400).json({ error: 'Send the rate to hold.' });
+  if (!/^[\p{L}][\p{L} .'-]{1,78}[\p{L}.]$/u.test(guest) || !guest.includes(' ')) return res.status(400).json({ error: "Enter the lead guest's first and last name." });
+  const s = rpcSession();
+  s.note('agent', `Holding the room for ${guest}.`);
+  const r = s.call('hold_booking', { rate_key: key, lead_guest: guest, agency_reference: 'SAFAR-' + Date.now().toString(36).toUpperCase().slice(-5) });
+  res.setHeader('cache-control', 'no-store');
+  if (!r.ok) return res.status(200).json({ steps: s.steps, ok: false, answer: `The room could not be held: ${r.text}` });
+  const d = r.data;
+  return res.status(200).json({ steps: s.steps, ok: true, hold: d, held: { booking_ref: d.booking_ref, short_ref: d.short_ref, total: d.total } });
+}
+
 // The traveller pressed "Approve" on the page: Safar confirms the held booking over MCP.
 async function confirm(req, res) {
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
@@ -253,3 +268,4 @@ module.exports = async function agentHandler(req, res) {
   return res.status(200).json(out);
 };
 module.exports.confirm = confirm;
+module.exports.hold = hold;
