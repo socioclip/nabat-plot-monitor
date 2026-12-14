@@ -44,12 +44,13 @@ Work in this order:
 3. If the stay is 3+ nights or check-in is 21+ days away, call request_offer once on the chosen rate_key with a target_total about 6% below the quoted total. Use the new rate_key if it is better.
 4. check_availability on the rate_key you will use.
 5. hold_booking only if the traveller gave a lead guest name and asked you to hold, book or reserve.
+6. Never call confirm_booking or cancel_booking yourself: the traveller approves the hold on their screen, and that confirms it.
 
 Rules: use only facts from tool results; never invent hotels, prices or references. If dates are missing, assume check-in 30 days from today and 3 nights, and say so. Before each tool call, write one short sentence saying what you are doing and why.
-Final reply to the traveller: plain text, 60 to 120 words, no markdown. Include hotel, room, board, dates, total in AED, cancellation policy, any saving from the supplier and the short_ref if you held it.`;
+Final reply to the traveller: plain text, 60 to 120 words, no markdown. Include hotel, room, board, dates, total in AED, cancellation policy, any saving from the supplier and the short_ref if you held it. If you held it, end by asking the traveller to approve it so you can confirm the booking.`;
 }
 
-const OPENAI_TOOLS = TOOLS.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
+const OPENAI_TOOLS = TOOLS.filter(t => !['confirm_booking', 'cancel_booking'].includes(t.name)).map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
 
 async function post(url, headers, body, ms) {
   const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
@@ -215,10 +216,25 @@ function runGuided(brief) {
   if (p.hold && p.guest) {
     s.note('agent', `Holding it for ${p.guest}.`);
     const h = s.call('hold_booking', { rate_key: use.rate_key, lead_guest: p.guest, agency_reference: 'SAFAR-' + Date.now().toString(36).toUpperCase().slice(-5) });
-    if (h.ok) return { steps: s.steps, mode: 'guided', answer: `Held for ${p.guest}: ${base} Reference ${h.data.short_ref}. The hold lasts 30 minutes, so confirm and I'll finalise it.` };
+    if (h.ok) return { steps: s.steps, mode: 'guided', answer: `Held for ${p.guest}: ${base} Reference ${h.data.short_ref}. The hold lasts 30 minutes: approve it and I'll confirm the booking with the supplier.` };
     return { steps: s.steps, mode: 'guided', answer: `Best option: ${base} The hold failed: ${h.text}` };
   }
   return { steps: s.steps, mode: 'guided', answer: `Best option: ${base} Give me the lead guest's name and I'll hold it.` };
+}
+
+// The traveller pressed "Approve" on the page: Safar confirms the held booking over MCP.
+async function confirm(req, res) {
+  const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
+  const ref = String(body.booking_ref || '').trim();
+  if (!ref.startsWith('NZB.') || ref.length > 600) return res.status(400).json({ error: 'Send the booking_ref of a held booking.' });
+  const s = rpcSession();
+  s.note('agent', 'The traveller approved. Confirming the held booking with Nuzul Beds.');
+  const r = s.call('confirm_booking', { booking_ref: ref, traveller_approved: true, payment: 'agency_credit' });
+  res.setHeader('cache-control', 'no-store');
+  if (!r.ok) return res.status(200).json({ steps: s.steps, ok: false, answer: `The booking could not be confirmed: ${r.text}` });
+  const d = r.data;
+  return res.status(200).json({ steps: s.steps, ok: true, confirmation: d,
+    answer: `Confirmed. ${d.hotel}, ${d.room} (${d.board}), ${d.check_in} to ${d.check_out} for ${d.lead_guest}. Total AED ${n(d.total)}, ${d.payment.toLowerCase()}. Supplier confirmation ${d.supplier_confirmation}, hotel confirmation ${d.hotel_confirmation}. ${d.cancellation}.` });
 }
 
 module.exports = async function agentHandler(req, res) {
@@ -231,6 +247,9 @@ module.exports = async function agentHandler(req, res) {
   if (!out) { out = runGuided(brief); if (body.mode !== 'guided') out.fallback = true; }
   if (log.length) console.log('hotel-agent', out.mode, log.join(' | '));
   out.trace = log.map(l => l.replace(/Bearer\s+\S+/g, '')).slice(0, 20);
+  const held = [...out.steps].reverse().find(x => x.tool === 'hold_booking' && x.response.result && !x.response.result.isError);
+  if (held) out.held = { booking_ref: held.response.result.structuredContent.booking_ref, short_ref: held.response.result.structuredContent.short_ref, total: held.response.result.structuredContent.total };
   res.setHeader('cache-control', 'no-store');
   return res.status(200).json(out);
 };
+module.exports.confirm = confirm;

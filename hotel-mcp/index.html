@@ -63,6 +63,21 @@ p{margin:0}
 .pipe{display:grid;place-items:center;text-align:center;font-size:12px;font-weight:700;color:var(--slate);min-width:86px}
 .pipe .line{font-family:var(--code);font-size:11px;font-weight:600;color:var(--teal-dark);background:#fff;border:1px dashed var(--teal-line);border-radius:100px;padding:4px 10px;white-space:nowrap}
 
+/* flow strip */
+.flow{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:16px 0 0;counter-reset:f}
+.flow li{font-size:12.5px;font-weight:600;color:var(--slate);background:var(--sunk);border:1px solid var(--line);border-radius:100px;padding:4px 11px 4px 8px;counter-increment:f}
+.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--slate);color:#fff;font-size:10.5px;margin-right:6px}
+.flow li.you{background:var(--gold-soft);border-color:#EBD3A6;color:var(--gold)}
+.flow li.you::before{background:var(--gold)}
+/* approval + voucher */
+.approve{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+.approve .muted{flex:1;min-width:200px}
+.voucher{border:2px solid var(--good);border-radius:12px;padding:16px 18px;background:#fff;animation:in .35s ease both}
+.voucher .by{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--good);margin-bottom:6px}
+.voucher dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:14px}
+.voucher dt{color:var(--muted)} .voucher dd{margin:0;font-weight:600;color:var(--slate)}
+.keynote{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid #EBD3A6;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.keynote b{color:var(--gold)}
 /* brief */
 textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
@@ -145,7 +160,8 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
 
   <div class="eyebrow">Prototype · Agentic hotel distribution</div>
   <h1>A hotel supplier that AI agents can book through MCP</h1>
-  <p class="lead">Nuzul Beds, a fictional B2B hotel wholesaler, puts its hotel API behind an MCP server. Safar, a travel agency's AI agent, finds a room, negotiates with the supplier's pricing agent and holds it. Neither side builds a custom integration.</p>
+  <p class="lead">Nuzul Beds, a fictional B2B hotel wholesaler, puts its hotel API behind an MCP server. Safar, a travel agency's AI agent, finds a room, negotiates with the supplier's pricing agent and holds it. The traveller approves, and Safar confirms the booking. Neither side builds a custom integration.</p>
+  <ol class="flow" aria-label="Booking flow"><li>Search</li><li>Rates</li><li>Negotiate</li><li>Recheck</li><li>Hold</li><li class="you">Traveller approves</li><li>Confirm</li></ol>
 
   <div class="parties" aria-label="Who is talking">
     <div class="party buyer">
@@ -155,7 +171,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
     <div class="pipe"><span class="line">JSON-RPC · MCP</span></div>
     <div class="party supplier">
       <div class="who"><span class="av s">N</span>Nuzul Beds · supplier</div>
-      <p>An MCP server over the hotel API, with 6 tools and a pricing agent that accepts, counters or declines offers.</p>
+      <p>An MCP server over the hotel API, with 8 tools from search to confirmed booking, and a pricing agent that accepts, counters or declines offers.</p>
     </div>
   </div>
 
@@ -196,6 +212,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
           <li>Partner points its agent at one URL</li>
           <li>The agent discovers the tools and their inputs with <code>tools/list</code></li>
           <li>Works with any MCP client: Claude, ChatGPT or an agency's own agent</li>
+          <li>Covers the full flow, from search to confirmed booking and cancellation</li>
           <li>The supplier keeps its existing API; MCP is a thin layer on top</li>
         </ul>
       </div>
@@ -206,14 +223,15 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
   <section class="step" aria-labelledby="s4">
     <div class="sh"><span class="n">4</span><h2 id="s4">Connect your own agent</h2></div>
     <div class="card">
-      <p class="muted" style="margin-bottom:10px">This is a live MCP server (Streamable HTTP). Add the URL as a remote MCP server or custom connector in any MCP client.</p>
+      <div class="keynote"><span>🔑</span><span><b>Access by key.</b> The server needs an access key, and every caller is rate-limited, to keep bots out. To try it with your own agent, <a href="https://www.linkedin.com/in/syed2017/" target="_blank" rel="noopener">message me on LinkedIn</a> or <a href="mailto:sarfarazfresh@gmail.com?subject=Hotel%20MCP%20access%20key">email me</a> for a key.</span></div>
+      <p class="muted" style="margin-bottom:10px">This is a live MCP server (Streamable HTTP). Add the URL with your key as a remote MCP server or custom connector in any MCP client, or send the key as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
       <div class="url"><code id="mcpUrl"></code><button class="btn ghost" id="copy">Copy</button></div>
       <div class="tools" id="tools"><div class="muted">Loading tools from the server…</div></div>
       <pre class="curl" id="curl"></pre>
     </div>
   </section>
 
-  <footer>All hotels, prices, offers and bookings here are fictional. Holds are not real reservations and nothing is charged. Built by Syed Sarfaraz Ahmed.</footer>
+  <footer>All hotels, prices, offers and bookings here are fictional. Holds and confirmations are not real reservations and nothing is charged. Built by Syed Sarfaraz Ahmed.</footer>
 </div>
 
 <script>
@@ -264,6 +282,10 @@ function summary(step) {
       return { html: `<span class="pill good">Still available</span><b>${aed(d.total)}</b>, ${d.rooms_left} rooms left${d.price_changed ? ' · price changed' : ''}` };
     case 'hold_booking':
       return { html: `<span class="pill good">Held</span><b>${esc(d.short_ref)}</b> for ${esc(d.lead_guest)} · ${aed(d.total)} · hold expires in 30 min` };
+    case 'confirm_booking':
+      return { html: `<span class="pill good">Confirmed</span>Supplier <b>${esc(d.supplier_confirmation)}</b> · hotel <b>${esc(d.hotel_confirmation)}</b> · ${aed(d.total)} on agency credit` };
+    case 'cancel_booking':
+      return { html: `<span class="pill bad">Cancelled</span>${d.fee ? 'Fee ' + aed(d.fee) : 'No fee'}` };
     case 'get_booking':
       return { html: `<b>${esc(d.short_ref)}</b> · ${esc(d.status)}` };
   }
@@ -315,21 +337,57 @@ async function run() {
   const f = document.createElement('div'); f.className = 'final';
   f.innerHTML = `<div class="by">Safar → traveller</div><p>${esc(data.answer)}</p>
     <div class="mode">${data.mode === 'ai' ? `Live AI agent (${esc(data.model)}) choosing each tool call.` : `Guided agent: fixed steps over the same MCP calls${data.fallback ? ' (the AI model was not available just now)' : ''}.`}</div>`;
+  if (data.held) {
+    const ap = document.createElement('div'); ap.className = 'approve';
+    ap.innerHTML = `<span class="muted"><b>You are the traveller.</b> Approve ${aed(data.held.total)} and Safar confirms the booking with the supplier.</span><button class="btn" type="button">Approve and confirm booking</button>`;
+    ap.querySelector('button').onclick = () => approve(data.held, ap);
+    f.appendChild(ap);
+  }
   tl.appendChild(f);
   const c = $('#counter'); c.hidden = false;
   c.innerHTML = `<span><b>${calls}</b> MCP messages</span><span><b>1</b> server URL</span><span><b>0</b> partner-specific code</span>`;
+  window.__calls = calls;
   btn.disabled = false; btn.textContent = 'Run again'; running = false;
 }
 $('#run').onclick = run;
 
+async function approve(held, box) {
+  const btn = box.querySelector('button'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Confirming…';
+  let d;
+  try {
+    const r = await fetch('/api/hotel-mcp?agent=confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ booking_ref: held.booking_ref }) });
+    d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed');
+  } catch (e) { btn.disabled = false; btn.textContent = 'Try again'; box.querySelector('.muted').textContent = 'Could not confirm just now: ' + e.message; return; }
+  box.remove();
+  const tl = $('#tl');
+  for (const st of d.steps) {
+    await sleep(400);
+    if (st.type === 'rpc') tl.appendChild(rpcCard(st));
+    else { const m = document.createElement('div'); m.className = 'msg agent'; m.innerHTML = `<div class="by">Safar · thinking out loud</div>${esc(st.text)}`; tl.appendChild(m); }
+  }
+  await sleep(400);
+  const v = document.createElement('div');
+  if (d.ok) {
+    const c = d.confirmation;
+    v.className = 'voucher';
+    v.innerHTML = `<div class="by">Booking confirmed · demo voucher</div><p>${esc(d.answer)}</p><dl>
+      <dt>Hotel</dt><dd>${esc(c.hotel)}, ${esc(c.address_area)}</dd><dt>Room</dt><dd>${esc(c.room)} · ${esc(c.board)}</dd>
+      <dt>Stay</dt><dd>${esc(c.check_in)} to ${esc(c.check_out)} · ${c.adults} adult${c.adults > 1 ? 's' : ''}</dd><dt>Lead guest</dt><dd>${esc(c.lead_guest)}</dd>
+      <dt>Supplier ref</dt><dd>${esc(c.supplier_confirmation)}</dd><dt>Hotel ref</dt><dd>${esc(c.hotel_confirmation)}</dd>
+      <dt>Total</dt><dd>${aed(c.total)} · ${esc(c.payment)}</dd><dt>Policy</dt><dd>${esc(c.cancellation)}</dd></dl>`;
+  } else { v.className = 'final'; v.innerHTML = `<div class="by">Safar → traveller</div><p>${esc(d.answer)}</p>`; }
+  tl.appendChild(v);
+  const c = $('#counter'); c.innerHTML = `<span><b>${(window.__calls || 0) + 1}</b> MCP messages</span><span><b>1</b> server URL</span><span><b>0</b> partner-specific code</span>`;
+}
+
 // Connect section: read the tools straight from the live server.
-const url = location.origin + '/api/hotel-mcp';
+const url = location.origin + '/api/hotel-mcp?key=YOUR_KEY';
 $('#mcpUrl').textContent = url;
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy', 1500); } catch {} };
-$('#curl').textContent = `curl -s ${url} \\\n  -H 'content-type: application/json' \\\n  -H 'accept: application/json, text/event-stream' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
-fetch('/api/hotel-mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })
+$('#curl').textContent = `curl -s ${location.origin}/api/hotel-mcp \\\n  -H 'authorization: Bearer YOUR_KEY' \\\n  -H 'content-type: application/json' \\\n  -H 'accept: application/json, text/event-stream' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
+fetch('/api/hotel-mcp?agent=tools')
   .then(r => r.json()).then(j => {
-    $('#tools').innerHTML = j.result.tools.map(t => `<div class="tool"><b>${esc(t.name)}${t.annotations?.readOnlyHint ? '<span class="ro">read-only</span>' : ''}</b>${esc(t.description.split('. ')[0].replace(/\.$/, ''))}.</div>`).join('');
+    $('#tools').innerHTML = j.tools.map(t => `<div class="tool"><b>${esc(t.name)}${t.annotations?.readOnlyHint ? '<span class="ro">read-only</span>' : t.annotations?.destructiveHint ? '<span class="ro" style="color:var(--bad)">changes booking</span>' : '<span class="ro" style="color:var(--gold)">writes</span>'}</b>${esc(t.description.split('. ')[0].replace(/\.$/, ''))}.</div>`).join('');
   }).catch(() => { $('#tools').innerHTML = '<div class="muted">Could not reach the server.</div>'; });
 </script>
 </body>

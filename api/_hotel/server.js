@@ -140,7 +140,7 @@ const TOOLS = [
   {
     name: 'hold_booking',
     title: 'Hold a room',
-    description: 'Place a 30-minute hold on a rate_key for a named lead guest. Returns a booking_ref. This demo never confirms or charges a real booking.',
+    description: 'Place a 30-minute hold on a rate_key for a named lead guest. Returns a booking_ref to show the traveller; confirm it with confirm_booking once they approve. Demo only: nothing real is booked or charged.',
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: { type: 'object', properties: {
       rate_key: { type: 'string' }, lead_guest: { type: 'string', description: 'Full name of the lead guest' },
@@ -148,9 +148,27 @@ const TOOLS = [
     }, required: ['rate_key', 'lead_guest'] }
   },
   {
+    name: 'confirm_booking',
+    title: 'Confirm a held booking',
+    description: 'Turn a held booking into a confirmed one. Call only after the traveller has approved the exact hotel, dates and price. Rechecks availability and price, charges the buying agency\'s credit line (demo, no card details) and returns supplier and hotel confirmation numbers. Safe to retry: the same hold always gives the same confirmation.',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: { type: 'object', properties: {
+      booking_ref: { type: 'string', description: 'booking_ref from hold_booking' },
+      traveller_approved: { type: 'boolean', description: 'Must be true: the traveller approved this booking and price' },
+      payment: { type: 'string', enum: ['agency_credit'], default: 'agency_credit' }
+    }, required: ['booking_ref', 'traveller_approved'] }
+  },
+  {
+    name: 'cancel_booking',
+    title: 'Cancel a booking',
+    description: 'Cancel a held or confirmed booking. Returns the cancellation fee under the rate\'s policy (free before the free-cancellation date, full stay after it, or full stay for non-refundable rates).',
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    inputSchema: { type: 'object', properties: { booking_ref: { type: 'string' } }, required: ['booking_ref'] }
+  },
+  {
     name: 'get_booking',
     title: 'Get a booking',
-    description: 'Look up a held booking by booking_ref.',
+    description: 'Look up a held, confirmed or cancelled booking by booking_ref.',
     annotations: { readOnlyHint: true, openWorldHint: false },
     inputSchema: { type: 'object', properties: { booking_ref: { type: 'string' } }, required: ['booking_ref'] }
   }
@@ -170,6 +188,32 @@ function readRate(key) {
   const s = stay(r.ci, r.co), q = quote(h, room, s, r.a);
   if (!q) throw new ToolError('Sold out since the rate was quoted.');
   return { r, h, room, s, q };
+}
+
+
+// Booking references carry their own state: NZB. held, NZK. confirmed, NZX. cancelled.
+function readBooking(ref) {
+  const r = String(ref || '').trim();
+  for (const [prefix, state] of [['NZB.', 'held'], ['NZK.', 'confirmed'], ['NZX.', 'cancelled']]) {
+    const b = open(prefix, r);
+    if (b) return { b, state, ref: r };
+  }
+  throw new ToolError('Unknown booking_ref. Copy it exactly from hold_booking or confirm_booking.');
+}
+const shortRef = ref => 'NZ-' + sign(String(ref).trim()).slice(0, 6).toUpperCase().replace(/[-_]/g, 'X');
+function confirmNo(holdRef) {
+  const x = crypto.createHmac('sha256', SECRET).update('confirm|' + holdRef).digest('hex').toUpperCase();
+  return { supplier: 'NZC-' + x.slice(0, 8), hotel: 'HTL-' + parseInt(x.slice(8, 15), 16).toString().slice(0, 7) };
+}
+function confirmedOut(b, ref, already) {
+  const h = findHotel(b.h), room = h.rooms.find(x => x.code === b.r);
+  const cancel = room.refundable ? `Free cancellation until ${iso(parseDate(b.ci) - room.cancelDays * DAY)}` : 'Non-refundable';
+  return { status: 'confirmed', ...(already ? { already_confirmed: true } : {}), booking_ref: ref, short_ref: shortRef(ref),
+    supplier_confirmation: b.c.supplier, hotel_confirmation: b.c.hotel,
+    hotel: h.name, address_area: `${h.area}, ${h.city}`, room: room.name, board: room.board, lead_guest: b.g, adults: b.a,
+    check_in: b.ci, check_out: b.co, total: b.t, currency: CURRENCY, payment: 'Charged to the agency credit line (demo)', cancellation: cancel,
+    voucher: `${h.name}, ${h.area}, ${h.city}. ${room.name}, ${room.board}. ${b.ci} to ${b.co}, ${b.a} adult(s), lead guest ${b.g}. Hotel confirmation ${b.c.hotel}.`,
+    note: 'Demo confirmation. No real reservation or payment was made.' };
 }
 
 const RUN = {
@@ -238,18 +282,45 @@ const RUN = {
     const total = r.d ? r.t : q.total;
     const until = Date.now() + HOLD_TTL_MS;
     const ref = seal('NZB.', { h: h.id, r: room.code, ci: s.ci, co: s.co, a: r.a, t: total, g: guest, ar: String(a.agency_reference || '').slice(0, 40), u: until });
-    return { status: 'held', booking_ref: ref, short_ref: 'NZ-' + sign(ref).slice(0, 6).toUpperCase().replace(/[-_]/g, 'X'),
+    return { status: 'held', booking_ref: ref, short_ref: shortRef(ref),
       hold_expires_at: new Date(until).toISOString(), hotel: h.name, room: room.name, board: room.board, lead_guest: guest, adults: r.a,
       check_in: s.ci, check_out: s.co, nights: s.nights, total, currency: CURRENCY, cancellation: q.cancel,
       note: 'Demo hold only. No real reservation or payment was made.' };
   },
+  confirm_booking(a) {
+    if (a.traveller_approved !== true) throw new ToolError('Get the traveller\'s approval of the hotel, dates and price first, then call again with traveller_approved: true.');
+    const st = readBooking(a.booking_ref);
+    if (st.state === 'cancelled') throw new ToolError('This booking was cancelled.');
+    if (st.state === 'confirmed') return confirmedOut(st.b, st.ref, true);
+    if (Date.now() > st.b.u) throw new ToolError('The hold expired. Recheck the rate and hold it again.');
+    const h = findHotel(st.b.h), room = h.rooms.find(x => x.code === st.b.r);
+    const s2 = stay(st.b.ci, st.b.co), q = quote(h, room, s2, st.b.a);
+    if (!q) throw new ToolError('The room sold out while on hold. Search again.');
+    const ref = seal('NZK.', { ...st.b, c: confirmNo(st.ref) }); // same hold -> same reference: safe to retry
+    return confirmedOut({ ...st.b, c: confirmNo(st.ref) }, ref, false);
+  },
+  cancel_booking(a) {
+    const st = readBooking(a.booking_ref);
+    if (st.state === 'cancelled') return { status: 'cancelled', already_cancelled: true, fee: st.b.f, currency: CURRENCY };
+    const h = findHotel(st.b.h), room = h.rooms.find(x => x.code === st.b.r);
+    let fee = 0;
+    if (st.state === 'confirmed') {
+      const deadline = room.refundable ? parseDate(st.b.ci) - room.cancelDays * DAY : -Infinity;
+      fee = todayUTC() <= deadline ? 0 : st.b.t;
+    }
+    const ref = seal('NZX.', { ...st.b, f: fee });
+    return { status: 'cancelled', booking_ref: ref, was: st.state, hotel: h.name, fee, currency: CURRENCY,
+      note: st.state === 'held' ? 'Hold released. Nothing was charged.' : fee ? 'Cancelled after the free-cancellation date: the full stay is charged (demo).' : 'Cancelled within the free-cancellation window: no fee (demo).' };
+  },
   get_booking(a) {
-    const b = open('NZB.', a.booking_ref);
-    if (!b) throw new ToolError('Unknown booking_ref.');
+    const st = readBooking(a.booking_ref), b = st.b;
     const h = findHotel(b.h), room = h.rooms.find(x => x.code === b.r);
-    return { status: Date.now() > b.u ? 'hold expired' : 'held', short_ref: 'NZ-' + sign(String(a.booking_ref).trim()).slice(0, 6).toUpperCase().replace(/[-_]/g, 'X'),
-      hotel: h.name, room: room.name, board: room.board, lead_guest: b.g, adults: b.a, check_in: b.ci, check_out: b.co,
-      total: b.t, currency: CURRENCY, hold_expires_at: new Date(b.u).toISOString() };
+    const status = st.state === 'held' && Date.now() > b.u ? 'hold expired' : st.state;
+    return { status, short_ref: shortRef(st.ref), hotel: h.name, room: room.name, board: room.board, lead_guest: b.g, adults: b.a,
+      check_in: b.ci, check_out: b.co, total: b.t, currency: CURRENCY,
+      ...(st.state === 'held' ? { hold_expires_at: new Date(b.u).toISOString() } : {}),
+      ...(b.c ? { supplier_confirmation: b.c.supplier, hotel_confirmation: b.c.hotel } : {}),
+      ...(st.state === 'cancelled' ? { cancellation_fee: b.f } : {}) };
   }
 };
 
@@ -278,7 +349,7 @@ function handle(msg) {
     case 'initialize': {
       const v = PROTOCOL_VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOL_VERSIONS[0];
       return ok(id, { protocolVersion: v, capabilities: { tools: { listChanged: false } }, serverInfo: SERVER_INFO,
-        instructions: `${SUPPLIER} is a fictional B2B hotel wholesaler (demo). Typical flow: search_hotels -> get_rates -> optionally request_offer -> check_availability -> hold_booking. Prices are in ${CURRENCY}. Holds are demo only.` });
+        instructions: `${SUPPLIER} is a fictional B2B hotel wholesaler (demo). Typical flow: search_hotels -> get_rates -> optionally request_offer -> check_availability -> hold_booking -> (traveller approves) -> confirm_booking. cancel_booking releases a hold or cancels a confirmed booking. Prices are in ${CURRENCY}. Holds are demo only.` });
     }
     case 'ping': return ok(id, {});
     case 'tools/list': return ok(id, { tools: TOOLS });
