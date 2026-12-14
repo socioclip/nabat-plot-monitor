@@ -182,7 +182,8 @@ const RUN = {
     const out = [];
     for (const h of HOTELS) {
       if (h.city !== city || (a.min_stars && h.stars < a.min_stars)) continue;
-      if (area && !h.area.toLowerCase().includes(area)) continue;
+      // Area matches the neighbourhood or a landmark in the amenities (e.g. "Haram", "beach").
+      if (area && !h.area.toLowerCase().includes(area) && !area.includes(h.area.toLowerCase()) && !h.amenities.some(x => x.toLowerCase().includes(area.replace(/^(near|close to|walking distance to|by) (the )?/, '')))) continue;
       let best = null;
       for (const room of h.rooms) {
         if (a.refundable_only && !room.refundable) continue;

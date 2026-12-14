@@ -87,15 +87,13 @@ async function runWith(pv, brief, log, deadline) {
   s.send('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'safar-travel-agent', version: '1.0.0' } });
   s.send('tools/list');
   const messages = [{ role: 'system', content: systemPrompt() }, { role: 'user', content: brief }];
-  for (let i = 0; i < MAX_STEPS + 6; i++) {
+  let nudges = 0;
+  for (let i = 0; i < MAX_STEPS + 8; i++) {
     const left = deadline - Date.now();
     if (left < 3000) { log.push(pv.name + ' budget'); return null; }
-    // Until the rate has been rechecked, every turn must be a tool call: this stops models that
-    // announce a step in one turn and only call it in the next (twice the calls, twice the wait).
     const used = name => s.steps.some(x => x.tool === name);
-    const force = !used('check_availability') && !used('hold_booking') && i < MAX_STEPS;
     const { status, data } = await post(pv.url, { authorization: `Bearer ${pv.key}` },
-      { model: pv.model, messages, tools: OPENAI_TOOLS, tool_choice: force ? 'required' : 'auto', temperature: 0.2, max_tokens: 1200, ...pv.extra }, Math.min(CALL_MS, left));
+      { model: pv.model, messages, tools: OPENAI_TOOLS, tool_choice: 'auto', temperature: 0.2, max_tokens: 1200, ...pv.extra }, Math.min(CALL_MS, left));
     log.push(`${pv.name} ${status}${status !== 200 ? ' ' + JSON.stringify(data).slice(0, 400) : ''}`);
     if (status !== 200) return null;
     const m = data?.choices?.[0]?.message; if (!m) return null;
@@ -112,7 +110,13 @@ async function runWith(pv, brief, log, deadline) {
       const answer = clean(String(m.content || '').replace(/<\/?answer>/gi, ''));
       const searches = s.steps.filter(x => x.tool === 'search_hotels' && x.response.result && x.response.result.structuredContent);
       const lastEmpty = searches.length && !searches[searches.length - 1].response.result.structuredContent.results.length;
-      const done = used('check_availability') || used('hold_booking') || lastEmpty;
+      const done = used('check_availability') || used('hold_booking') || (lastEmpty && searches.length >= 2);
+      // Some models (K2) announce the next step in one turn and only call it in the next: nudge them on.
+      if (!done && nudges < 8) {
+        nudges++; if (answer) s.note('agent', answer); log.push(pv.name + ' nudge');
+        messages.push(asst, { role: 'user', content: lastEmpty ? 'That search found nothing. Search again with fewer filters (drop area or budget) now.' : 'Go ahead: make that tool call now. Reply to the traveller only after check_availability (and hold_booking if they asked to hold).' });
+        continue;
+      }
       if (!answer || !used('search_hotels') || !done) { log.push(pv.name + ' incomplete'); return null; }
       return { steps: s.steps, answer, mode: 'ai', model: pv.label };
     }
