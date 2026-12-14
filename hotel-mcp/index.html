@@ -77,9 +77,6 @@ p{margin:0}
 .voucher dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:14px}
 .voucher dt{color:var(--muted)} .voucher dd{margin:0;font-weight:600;color:var(--slate)}
 .send{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.send label{font-size:13px;color:var(--muted);width:100%}
-.send input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:6px;padding:9px 12px;font:inherit;font-size:14px}
-.send input:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 .send .btn{padding:9px 16px;font-size:14px}
 .send .hint{font-size:12.5px;color:var(--muted);width:100%}
 .keynote{display:flex;gap:10px;align-items:flex-start;background:var(--gold-soft);border:1px solid #EBD3A6;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
@@ -371,15 +368,75 @@ function voucherText(c) {
     'This is a demo: the hotel, booking and payment are fictional.'
   ].join('\n');
 }
+// jsPDF (MIT, vendor/jspdf.umd.min.js) is loaded only when someone downloads a voucher.
+let pdfLib = null;
+function loadPdf() {
+  if (pdfLib) return pdfLib;
+  pdfLib = new Promise((ok, fail) => {
+    const sc = document.createElement('script'); sc.src = '/hotel-mcp/vendor/jspdf.umd.min.js';
+    sc.onload = () => window.jspdf ? ok(window.jspdf.jsPDF) : fail(new Error('PDF library missing'));
+    sc.onerror = () => { pdfLib = null; fail(new Error('Could not load the PDF library')); };
+    document.head.appendChild(sc);
+  });
+  return pdfLib;
+}
+async function voucherPdf(c) {
+  const jsPDF = await loadPdf();
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, M = 18;
+  const slate = [0, 49, 67], teal = [12, 154, 176], green = [27, 138, 90], muted = [95, 104, 110], line = [216, 220, 222];
+  // header band
+  doc.setFillColor(...slate); doc.rect(0, 0, W, 34, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('Hotel voucher', M, 16);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Nuzul Beds  ·  booked by Safar Travel over MCP', M, 24);
+  doc.setFontSize(9); doc.text('DEMO · FICTIONAL', W - M, 16, { align: 'right' });
+  // status + refs
+  let y = 48;
+  doc.setFillColor(227, 244, 236); doc.roundedRect(M, y - 7, 34, 10, 2, 2, 'F');
+  doc.setTextColor(...green); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('CONFIRMED', M + 17, y, { align: 'center' });
+  doc.setTextColor(...muted); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  doc.text('Hotel confirmation', W - M - 92, y - 4); doc.text('Supplier confirmation', W - M, y - 4, { align: 'right' });
+  doc.setTextColor(...slate); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+  doc.text(c.hotel_confirmation, W - M - 92, y + 3); doc.text(c.supplier_confirmation, W - M, y + 3, { align: 'right' });
+  // hotel
+  y = 68; doc.setFontSize(16); doc.text(c.hotel, M, y);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(...muted); doc.text(c.address_area, M, y + 7);
+  doc.setDrawColor(...line); doc.line(M, y + 13, W - M, y + 13);
+  // details
+  const rows = [
+    ['Lead guest', c.lead_guest], ['Guests', `${c.adults} adult${c.adults > 1 ? 's' : ''}`],
+    ['Room', c.room], ['Board', c.board],
+    ['Check-in', c.check_in], ['Check-out', c.check_out],
+    ['Total', `AED ${Number(c.total).toLocaleString('en-US')}`], ['Payment', c.payment],
+    ['Cancellation', c.cancellation]
+  ];
+  y += 24;
+  for (const [k, val] of rows) {
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...muted); doc.text(k, M, y);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...slate);
+    const lines = doc.splitTextToSize(String(val), W - M - 70); doc.text(lines, M + 42, y);
+    y += 8 + (lines.length - 1) * 5;
+  }
+  doc.line(M, y, W - M, y);
+  // note
+  y += 10; doc.setFillColor(233, 246, 248); doc.roundedRect(M, y - 6, W - 2 * M, 20, 2, 2, 'F');
+  doc.setTextColor(...teal); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('At check-in', M + 5, y);
+  doc.setTextColor(...slate); doc.setFont('helvetica', 'normal');
+  doc.text(doc.splitTextToSize(`Show this voucher and quote hotel confirmation ${c.hotel_confirmation} with the lead guest's ID.`, W - 2 * M - 10), M + 5, y + 6);
+  // footer
+  doc.setDrawColor(...line); doc.line(M, 270, W - M, 270);
+  doc.setTextColor(...muted); doc.setFontSize(8.5);
+  doc.text('Demo voucher from a prototype by Syed Sarfaraz Ahmed (sarfaraz27.vercel.app/hotel-mcp).', M, 277);
+  doc.text('Nuzul Beds, Safar Travel, the hotel, this booking and the payment are fictional. Not valid for travel.', M, 282);
+  doc.save(`Voucher ${c.hotel_confirmation}.pdf`);
+}
 function wireVoucher(v, c) {
-  const form = v.querySelector('.send'), input = v.querySelector('#vmail'), hint = v.querySelector('.hint');
-  form.onsubmit = e => {
-    e.preventDefault();
-    const to = input.value.trim();
-    if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to)) { hint.textContent = 'Enter one valid email address.'; input.focus(); return; }
-    const subject = `Your booking: ${c.hotel}, ${c.check_in} to ${c.check_out} (${c.hotel_confirmation})`;
-    location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(voucherText(c))}`;
-    hint.textContent = `Your email app should open with the voucher for ${to}. If it doesn't, use Copy voucher.`;
+  const hint = v.querySelector('.hint'), pdfBtn = v.querySelector('[data-pdf]');
+  pdfBtn.onclick = async () => {
+    pdfBtn.disabled = true; const label = pdfBtn.textContent; pdfBtn.innerHTML = '<span class="spin"></span> Making PDF…';
+    try { await voucherPdf(c); hint.textContent = `Downloaded "Voucher ${c.hotel_confirmation}.pdf".`; }
+    catch (e) { hint.textContent = 'Could not make the PDF just now. Use Copy voucher instead.'; }
+    pdfBtn.disabled = false; pdfBtn.textContent = label;
   };
   v.querySelector('[data-copy]').onclick = async () => {
     try { await navigator.clipboard.writeText(voucherText(c)); hint.textContent = 'Voucher copied. Paste it into any email or message.'; }
@@ -411,10 +468,8 @@ async function approve(held, box) {
       <dt>Stay</dt><dd>${esc(c.check_in)} to ${esc(c.check_out)} · ${c.adults} adult${c.adults > 1 ? 's' : ''}</dd><dt>Lead guest</dt><dd>${esc(c.lead_guest)}</dd>
       <dt>Supplier ref</dt><dd>${esc(c.supplier_confirmation)}</dd><dt>Hotel ref</dt><dd>${esc(c.hotel_confirmation)}</dd>
       <dt>Total</dt><dd>${aed(c.total)} · ${esc(c.payment)}</dd><dt>Policy</dt><dd>${esc(c.cancellation)}</dd></dl>
-      <form class="send" novalidate><label for="vmail">Email the voucher to the guest</label>
-        <input id="vmail" type="email" autocomplete="email" placeholder="guest@example.com" required>
-        <button class="btn" type="submit">Email voucher</button><button class="btn ghost" type="button" data-copy>Copy voucher</button>
-        <span class="hint" aria-live="polite">Opens your email app with the voucher filled in. Nothing is sent from this site.</span></form>`;
+      <div class="send"><button class="btn" type="button" data-pdf>Download voucher (PDF)</button><button class="btn ghost" type="button" data-copy>Copy voucher</button>
+        <span class="hint" aria-live="polite">The PDF is made in your browser. Nothing is sent anywhere.</span></div>`;
     wireVoucher(v, c);
   } else { v.className = 'final'; v.innerHTML = `<div class="by">Safar → traveller</div><p>${esc(d.answer)}</p>`; }
   tl.appendChild(v);
